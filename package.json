@@ -1,7 +1,9 @@
 {
-  "name": "apexrun",
+  "name": "apex-gt",
   "version": "1.0.0",
-  "description": "APEX GT 3D 巅峰竞速",
+  "description": "A 3D browser racing game with dynamic weather, ghost laps and LAN multiplayer.",
+  "homepage": "https://ryanzhangstu.github.io/apex-gt/",
+  "repository": "github:ryanzhangstu/apex-gt",
   "scripts": {
     "build": "node build.mjs && node server/build.mjs",
     "benchmark": "npm run build && node tests/benchmark.mjs",
@@ -10,8 +12,7 @@
     "release": "npm run build && python3 release.py",
     "test:online": "npm run build && node tests/online.mjs"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": ["threejs", "racing", "webgl", "multiplayer"],
   "type": "commonjs",
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",
