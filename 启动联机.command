@@ -10,5 +10,6 @@ if ! command -v node >/dev/null; then
   read -r "?按回车退出"
   exit 1
 fi
+# Keep this window open while friends race on your local network.
 export HOST=0.0.0.0
 exec node server.cjs --open

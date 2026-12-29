@@ -1,3 +1,4 @@
-// GitHub Pages 使用的公开联机地址。部署后填写 wss://你的联机域名/race，不要填密钥。
-// 留空时，直接通过联机服务打开的游戏会连接当前服务器。
+// Public WebSocket endpoint for GitHub Pages, e.g. wss://example.org/race.
+// Leave this blank for solo play on Pages or same-origin rooms on the Node server.
+// 此设置对访客公开。仅填写联机地址，切勿包含口令或令牌。
 globalThis.APEX_RELAY = ''
