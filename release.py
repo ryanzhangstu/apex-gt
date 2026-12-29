@@ -9,10 +9,12 @@ repo = [
     'index.html', 'server-url.js', *common,
     'package.json', 'package-lock.json', 'sources.mjs', 'build.mjs', 'release.py',
     '.gitignore', '.dockerignore', 'Dockerfile', 'README.md',
-    'preview.png', 'room.png', 'multiplayer.png', 'leaderboard.png',
-    'settings.png', 'guide.png', 'challenge.png', 'sectors.png',
+    'README.zh-CN.md', 'assets/README.md', 'tests/README.md',
     'publish/GitHub.md', '玩法指南.md', '.nojekyll',
 ]
+repo.extend('docs/images/' + image + '.png' for image in (
+    'preview', 'room', 'multiplayer', 'leaderboard', 'settings', 'guide', 'challenge', 'sectors'
+))
 for pattern in ['src/*.js', 'src/*.mjs', 'src/*.html', 'src/*.css',
                 'tests/*.mjs', 'tests/probe.js', 'server/*.mjs',
                 'assets/*.jpg', 'assets/*.woff2']:
