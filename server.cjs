@@ -1,3 +1,4 @@
+// APEX GT multiplayer server. Edit server/main.mjs and server/hub.mjs, then run npm run build.
 /*
 Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com>
 Copyright (c) 2013 Arnout Kazemier and contributors
