@@ -1,8 +1,13 @@
-node_modules/
-build/
-.DS_Store
+# Local driver records and environment settings
 data/
-*.zip
 .env*
 *.log
+
+# Dependencies, test output and downloadable builds
+node_modules/
+build/
+*.zip
 ApexGT.html
+
+# macOS
+.DS_Store
