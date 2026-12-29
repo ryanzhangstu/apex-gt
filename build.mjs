@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import {build} from 'esbuild'
 import {gameSource} from './sources.mjs'
+// Embed the engine, fonts and track textures so the offline file works without a network.
 const code=gameSource()
 const result=await build({stdin:{contents:code,resolveDir:process.cwd(),loader:"js"},bundle:true,write:false,minify:true,legalComments:'inline',target:'es2020'})
 let page=fs.readFileSync('src/game.html','utf8').replace('/*ONLINE_CSS*/',()=>fs.readFileSync('src/online.css','utf8')).replace('<!--ONLINE-->',()=>fs.readFileSync('src/online.html','utf8')).replace('/*GAME*/',()=>result.outputFiles[0].text.replaceAll('</script','<\\/script')).replace(/#ASSET\((.*?)\)/g,(_,name)=>'data:'+(name.endsWith('jpg')?'image/jpeg':'font/woff2')+';base64,'+fs.readFileSync('assets/'+name).toString('base64'))
