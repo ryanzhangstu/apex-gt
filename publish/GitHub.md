@@ -1,4 +1,22 @@
-# APEX GT 部署指南
+# Deploying APEX GT
+
+[English](#web-and-multiplayer-hosting) · [简体中文](#静态游戏网页)
+
+## Web and multiplayer hosting
+
+GitHub Pages serves the browser game from the root of `main`. Keep `index.html`, `.nojekyll` and `server-url.js` together. For local rooms, follow the [LAN instructions](../README.md#host-a-race).
+
+To host rooms across networks, run a single instance of `node server.cjs` or use the [Dockerfile](../Dockerfile). Serve HTTPS and forward WebSocket upgrades on `/race`. Check `/health` for an HTTP 200 response.
+
+| Setting | Value |
+| --- | --- |
+| `PORT` | Hosting provider's port, or 8787 by default |
+| `ALLOWED_ORIGINS` | `https://ryanzhangstu.github.io` without a trailing slash or project path |
+| `SCORE_FILE` | A writable path on persistent storage, such as `/app/data/leaderboard.json` |
+
+Set `APEX_RELAY` in [server-url.js](../server-url.js) to the public WebSocket URL, for example `wss://example.org/race`. Never include secrets. Rooms live in memory. Verify a two-player start and confirm that leaderboard results survive a restart.
+
+[中文首页](../README.zh-CN.md)
 
 ## 静态游戏网页
 
