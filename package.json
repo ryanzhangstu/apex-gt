@@ -1,0 +1,24 @@
+{
+  "name": "apexrun",
+  "version": "1.0.0",
+  "description": "APEX GT 3D 巅峰竞速",
+  "scripts": {
+    "build": "node build.mjs && node server/build.mjs",
+    "benchmark": "npm run build && node tests/benchmark.mjs",
+    "test": "npm run build && node tests/hub.mjs && node tests/race.mjs && node tests/controls.mjs",
+    "start": "node server.cjs",
+    "release": "npm run build && python3 release.py",
+    "test:online": "npm run build && node tests/online.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "three": "^0.180.0",
+    "ws": "^8.23.4"
+  },
+  "private": true
+}

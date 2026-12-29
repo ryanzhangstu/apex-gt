@@ -1,0 +1,25 @@
+# APEX GT 部署指南
+
+## 静态游戏网页
+
+[在线游玩](https://ryanzhangstu.github.io/apex-gt/) 使用 [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)。在仓库的 Settings → Pages 选择 Deploy from a branch，指定 `main` 分支和 `/(root)` 目录。详见 [发布来源设置](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)。
+
+仓库根目录下的 `index.html` 已包含游戏、贴图和字体。保留同级的 `server-url.js`。联机地址留空时，Pages 网页版提供常规比赛和个人幽灵挑战。
+
+## 联机房间和共享榜单
+
+把游戏仓库部署到支持 WebSocket、HTTPS 和持久磁盘的 Node.js 主机。可以直接使用包内 Dockerfile，或无需构建就运行 `node server.cjs`。它同时提供游戏页面、`/race` WebSocket 和 `/health` 健康检查。服务所在网址本身就能打开游戏。
+
+- 仅运行一个实例。房间在内存里，重启后需要重新开房。多实例需要另行配置共享状态。
+- 服务读取主机分配的 `PORT`，默认 8787。反向代理需要转发 `/race` 的 WebSocket 升级请求。
+- 设置 `ALLOWED_ORIGINS=https://ryanzhangstu.github.io`。只填来源，不加路径或结尾斜杠。多个来源用逗号分隔。
+- 将持久磁盘挂到可写目录，设置 `SCORE_FILE` 指向该目录内的 `leaderboard.json`，如 `/app/data/leaderboard.json`。容器内的 node 用户需要写权限。使用临时磁盘时重新部署可能丢榜。
+- 例如可使用 [Render Web Service](https://render.com/docs/websocket)，其 [持久磁盘](https://render.com/docs/disks) 需要付费。请先确认费用。
+- 在仓库的 `server-url.js` 文件中把空字符串改成实际的 `wss://联机主机名/race`，等待 Pages 更新。此文件会公开，不能填写口令或访问令牌。
+- 两个浏览器分别通过 Pages 地址进入同一个房间，测试发车和完赛。跑一次榜单挑战，重启服务后核对成绩是否保留。
+
+当前用于朋友间竞速。公开大规模运营前应增加账号、内容管理和服务容量控制。服务端重算行驶轨迹，但不能鉴别自动驾驶脚本。
+
+## 维护
+
+源码修改后运行 `npm ci` 和 `npm run build`，一起更新 `index.html` 和 `server.cjs`。客户端和服务端使用相同的行驶物理。新版本如果更改赛道长度或物理规则，应给旧榜单做备份并使用独立的成绩文件。

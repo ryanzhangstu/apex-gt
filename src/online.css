@@ -1,0 +1,107 @@
+#raceTypes #onlineMode svg{color:var(--lime)}
+#raceTypes #ladderMode svg{color:#ffcf70}
+#hall,#quitRace{color:#f6fbff;border:1px solid #96c6ef42;border-top:3px solid var(--accent,var(--lime));background:linear-gradient(123deg,#17293b,#09131e 70%);border-radius:12px;padding:1.75em;width:min(54em,94vw);max-width:none;max-height:94dvh;box-shadow:0 2em 6em #0309138a;font-size:clamp(13px,1.12vw,17px);touch-action:pan-y;overscroll-behavior:contain}
+#hall::backdrop,#quitRace::backdrop{background:#030b18ad;backdrop-filter:blur(10px)}
+#hall{--accent:var(--lime)}
+#hall.ladder{--accent:#8cefff}
+#quitRace{width:min(27em,92vw)}
+#hall header,.netHead,#hall footer,.netJoin,.netRow,#roomRules{display:flex;align-items:center;justify-content:space-between;gap:.7em}
+#hall h2,#hall h3,#quitRace h2{font-size:1.86em;margin:.12em 0;letter-spacing:.05em}
+#hall h3{font-size:1.3em}
+#hall small,.netSub{font-size:.88em;color:#b5c8db}
+#hall .netKicker{color:var(--accent);font:italic 800 1.09em Race;letter-spacing:.14em}
+#hall button,#quitRace button,#hall input,#hall select{border:1px solid #c0deff24;min-height:2.8em;border-radius:.44em;color:white;background:#23374b;padding:.55em 1em}
+#hall button:disabled{opacity:.42;cursor:default}
+#hall button:not(:disabled):hover,#quitRace button:hover{filter:brightness(1.14)}
+#hall button.netPrimary,#quitRace button.netPrimary,#joinRoom:not(:disabled){background:var(--accent,var(--lime));color:#0e1a23;font-weight:900}
+#hall input,#hall select{box-sizing:border-box;display:block;background:#06121fc7;font:600 1.05em sans-serif;width:100%;margin-top:.42em;user-select:text;min-width:0;color-scheme:dark}
+#hall input:focus,#hall select:focus{outline:1px solid var(--accent)}
+#hall #closeHall{font-size:1.7em;font-weight:400;min-height:0;line-height:1;width:1.58em;height:1.58em;padding:0}
+.netGrid{display:grid;grid-template-columns:42% 1fr;gap:1.2em;margin:1.35em 0}
+#location,#netBody{border:1px solid #c6e0ff1f;border-radius:.65em;background:#050f1b61;overflow:hidden}
+.trackPhoto{position:relative;height:9.15em;display:flex;align-items:end;padding:1.2em;isolation:isolate}
+.trackPhoto:after,.trackPhoto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.trackPhoto:after{content:"";background:linear-gradient(transparent,#021020ee);z-index:-1}
+#hall #netTrack{font-size:1.62em}
+#hall #netKm{font:600 1.09em Text;color:var(--accent);letter-spacing:.08em}
+#netArrows{margin-left:auto;display:flex;gap:.35em}
+#hall #netArrows button{padding:0;width:1.39em;min-height:1.39em;font-size:1.6em;line-height:1;border-radius:.2em;background:#051426ad}
+.netInputs,#netBody{padding:1.25em}
+#netBody{display:grid;align-items:center}
+#hall label{font-size:.93em;color:#bfd0df}
+#roomRules{margin-top:1em}
+#roomRules label:first-child{width:37%}
+#roomRules label:last-child{flex:1}
+#hall p,#quitRace p{font-size:.92em;font-weight:500;line-height:1.74;color:#bccddb;margin:.7em 0 1.45em}
+#hall #ruleNote{margin:1em 0 0;font-size:.88em}
+#hall #createRoom,#hall #qualify{width:100%;height:3.35em}
+.netDivider{margin:1.46em 0;color:#9eb5cb;font-size:.9em;display:flex;align-items:center;gap:.85em}
+.netDivider:before,.netDivider:after{content:"";height:1px;background:#374958;flex:1}
+#hall #roomPin{margin:0;letter-spacing:.07em;text-transform:uppercase}
+.netJoin button{flex:1;white-space:nowrap}
+.netHead button{font-size:.87em}
+#hall #pin{display:block;color:var(--lime);font-size:2.17em;letter-spacing:.11em}
+.netSub{margin:1.2em 0 .3em}
+.netRow{border-top:1px solid #c3deff1a;padding:.67em 0}
+.netRow b{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:12em}
+.netRow span{color:#b6cbdb;font-size:.86em}
+.netRow .lit{color:var(--accent)}
+#boardRows,#seats{max-height:18em;overflow:auto;margin:.7em 0 1.11em;touch-action:pan-y}
+#boardRows .netRow:first-child b,#boardRows .netRow:first-child i{color:#ffda87}
+.netRow i,.netRow time{font:italic 800 1.16em Race;letter-spacing:.04em}
+#hall .netRow button{min-height:2.1em;padding:.28em .62em;font-size:.84em}
+#hall footer{justify-content:start;font-size:.92em;color:#c5d5e1;min-height:1.6em}
+#netLight{flex:none;width:.66em;height:.66em;border-radius:50%;background:#ffbd69}
+#netLight.live{background:var(--accent);box-shadow:0 0 .6em #c3ff4777}
+#hall #retry{margin-left:auto;white-space:nowrap;min-height:2.3em}
+#netStandings{position:absolute;right:var(--g);top:calc(var(--g) + 10.2em);background:#06101ed9;border-radius:.35em;padding:.55em .8em;min-width:10.7em}
+#netStandings div,#netResult div{display:flex;justify-content:space-between;gap:1em;line-height:1.85}
+#netStandings .self,#netResult .self{color:var(--lime)}
+#netResult{font-size:.96em;max-height:9em;overflow:auto;padding:0 .4em;margin:0 0 1em;text-align:left}
+#netResult p{margin:.42em 0;color:#8cefff}
+#menu.online .help,#menu.online #collisionPause,#menu.online #shadowPause{display:none}
+#menu.online #restart:disabled{opacity:.55;cursor:default}
+@media(max-aspect-ratio:106/100){
+ #raceTypes button{padding:.76em .69em;font-size:1.04em}
+ #raceTypes svg{display:none}
+ .mast{gap:.87em}
+}
+@media(max-aspect-ratio:68/100){
+ .mast{display:block;top:2.8%}
+ #raceTypes{position:absolute;top:calc(100% + 1.2em);left:0;width:89vw;justify-content:space-between}
+ #raceTypes button{flex:1;justify-content:center;font-size:1.37em;padding:.93em .4em;letter-spacing:.03em}
+ .choosing .tools{top:2.5%}
+ #select .intro{top:max(16%,26vw)}
+}
+@media(max-width:660px) and (orientation:portrait){
+ .netGrid{grid-template-columns:1fr;gap:.8em;margin:.82em 0}
+ #hall{padding:1.12em}
+ .trackPhoto{height:6.5em;padding:.8em 1em}
+ .netInputs,#netBody{padding:.92em}
+ .netInputs{display:flex;flex-wrap:wrap;gap:.6em}
+ .netInputs>label{flex:1;min-width:7em}
+ #roomRules{margin:0;width:54%;gap:.42em}
+ #hall #ruleNote{margin:.27em 0}
+ #hall select,#hall input{padding:.5em}
+ #netArrows{gap:.3em}
+ #boardRows,#seats{max-height:13em}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #hall{font-size:clamp(11px,2.92vh,14px);padding:1em 1.24em}
+ #hall .netKicker{display:none}
+ .netGrid{gap:1em;margin:.68em 0}
+ .trackPhoto{height:5em;padding:.5em .85em}
+ #netBody,.netInputs{padding:.88em}
+ #boardRows,#seats{max-height:10em}
+ #hall p{margin:.5em 0}
+ #hall #ruleNote{margin-top:.6em}
+ #roomRules{margin-top:.48em}
+ .netSub{margin-top:.64em}
+ #netStandings{top:calc(var(--g) + 9.8em);font-size:.88em}
+ #menu.online.complete .panel{display:block;width:min(90vw,48em)}
+}
+@media(max-aspect-ratio:1/1){#netStandings{top:auto;bottom:30%;font-size:1.05em}}
+@media(min-aspect-ratio:68/100) and (max-aspect-ratio:106/100){
+ .mast{font-size:min(1.28vh,1.57vw)}
+ .choosing .tools button{font-size:.94em;width:2.95em;height:2.95em}
+}
