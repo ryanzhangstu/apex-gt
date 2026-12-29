@@ -1,3 +1,4 @@
+# The runtime image serves only the prebuilt game and room server.
 *
 !index.html
 !server.cjs
