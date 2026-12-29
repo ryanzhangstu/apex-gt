@@ -1,77 +1,78 @@
-# APEX GT · 巅峰竞速
+# APEX GT
 
-在赤岩峡谷的长坡上全速冲刺，或在樱岚山道的连续弯里追赶自己的幽灵。APEX GT 是一款基于 Three.js 的 3D 赛车游戏，支持动态天气、分段计时和多人同步发车。
+**English** · [简体中文](README.zh-CN.md)
 
-**[立即游玩](https://ryanzhangstu.github.io/apex-gt/)**　·　[下载完整游戏](https://github.com/ryanzhangstu/apex-gt/archive/refs/heads/main.zip)　·　[玩法指南](玩法指南.md)　·　[多人联机](联机说明.md)
+[**Play in your browser**](https://ryanzhangstu.github.io/apex-gt/) · [Download the game](https://github.com/ryanzhangstu/apex-gt/archive/refs/heads/main.zip) · [Host a race](#host-a-race) · [Developer guide](#development)
 
-[![赤岩峡谷，点击进入游戏](preview.png)](https://ryanzhangstu.github.io/apex-gt/)
+Race seven rivals through a storm at Sunset Bay or chase your own ghost around the hairpins of Sakura Pass. APEX GT is a 3D racing game built with Three.js. It runs in a WebGL 2 browser and supports keyboard, touch and gamepad controls.
 
-> **网页版**可以直接和 7 名电脑车手比赛，或挑战自己的最快圈。想和朋友同场竞速、挑战共享榜单，请先[启动联机服务](#和朋友开房)。
+[![Play APEX GT — a red coupe at Redrock Canyon](docs/images/preview.png)](https://ryanzhangstu.github.io/apex-gt/)
 
-## 第一次上赛道
+> **The public website supports solo races and personal ghosts.** To race friends or challenge leaderboard ghosts, [start a room server](#host-a-race). The game menus are in Chinese. The labels below match the buttons in the game.
 
-打开游戏，选择「阿尔卑斯」和「常规比赛」。这条赛道最短，适合先熟悉刹车点。按空格发车，按住 W 加速。小地图前方路线变红时松开油门，入弯前轻点 S，回正方向后再加速。
+## Your first lap
 
-| 操作 | 键盘 |
+Pick **02 · Alpine Circuit** (阿尔卑斯) and **Race** (常规比赛). Press **Space** to start, then hold **W**. When the route ahead turns red on the minimap, lift off the throttle and tap **S** before turning. Accelerate as you straighten the wheel.
+
+| Action | Keyboard |
 | --- | --- |
-| 加速 / 刹车 | W / S 或 ↑ / ↓ |
-| 左转 / 右转 | A / D 或 ← / → |
-| 手刹漂移 | 空格 |
-| 换视角 / 驾驶设置 | C / O |
-| 单人暂停 / 重新比赛 | Esc / R |
-| 切换天气 / 开关电脑车碰撞 | 选场时按 T / B |
+| Accelerate / brake | W / S or ↑ / ↓ |
+| Steer | A / D or ← / → |
+| Handbrake | Space while driving |
+| Change camera / open [driving settings](docs/images/settings.png) | C / O |
+| Pause / restart a solo race | Esc / R |
+| Cycle weather / toggle AI collisions | T / B on the circuit screen |
 
-手机支持多点触控，电脑支持标准手柄。建议使用支持 WebGL 2 的浏览器。如果画面卡顿，可在「驾驶设置」中调低画质。
+On a phone, use one thumb to steer and the other for the pedals. If the frame rate drops, open driving settings (驾驶设置) and lower the graphics quality. The [corner guide](docs/images/guide.png) shows where to slow down.
 
-## 四种玩法
+## Race modes
 
-| 模式 | 规则 | 在哪里玩 |
+| Mode | What to expect | Where |
 | --- | --- | --- |
-| 常规比赛 | 1～3 圈，三档对手强度，可切换动态天气、车辆碰撞和个人影子 | 网页或本地 |
-| 幽灵挑战 | 1～5 圈，与个人最快圈同位置、同速度起跑。没有录像时可挑战基准幽灵 | 网页或本地 |
-| 多人竞速 | 2～8 人，六位房间码，全员准备后同步发车，实时排名，车辆互不碰撞 | 联机服务 |
-| 巅峰圈速榜 | 单圈排位，每条赛道保留前 20 名，可挑战榜上任意车手的轨迹 | 联机服务 |
+| Race · 常规比赛 | 1–3 laps against seven AI drivers. Choose a difficulty, weather and collision settings. | Browser or offline |
+| Ghost Challenge · 幽灵挑战 | 1–5 laps against your fastest recording, or a benchmark ghost on a new track. | Browser or offline |
+| Multiplayer · 多人竞速 | 2–8 drivers, 1–5 laps, synchronized starts and live standings. Cars pass through one another. | Room server |
+| Time Trial · 巅峰圈速榜 | One flying lap. Race any of the top 20 ghosts on each circuit. | Room server |
 
-个人最快圈和幽灵保存在当前浏览器中。清除网站数据、切换浏览器或从本地文件切换到网页时，原纪录可能不可见。
+### Find time against your ghost
 
-## 挑战最快圈
+At the green light you start at the same speed and position as the ghost. You can compare the very first lap. After the finish, look for the largest gap in S1, S2 or S3 and practice that sector.
 
-在「幽灵挑战」中，绿灯亮起时你和幽灵车已经处在同一位置、同一速度，第一圈就能直接比较。完赛后对照 S1、S2、S3 三段用时，找出最值得练习的路段。
-
-| [飞驰起步](challenge.png) | [分段计时](sectors.png) |
+| Flying start | Sector comparison |
 | :---: | :---: |
-| ![选择幽灵挑战](challenge.png) | ![比较三段成绩](sectors.png) |
+| ![Ghost challenge setup](docs/images/challenge.png) | ![Sector times after a race](docs/images/sectors.png) |
 
-## 赛道
+Your browser saves personal records and ghosts locally. Switching browsers, clearing site data or moving from a local file to the website can make previous records unavailable.
 
-| 赛道 | 单圈长度 | 默认圈数 | 赛道特色 |
+## Circuits
+
+| Circuit | Length | Default laps | Highlights |
 | --- | ---: | ---: | --- |
-| 落日海湾 | 6.19 公里 | 2 | 跨海斜拉桥、帆船码头、滨水塔楼、灯光隧道和摩天轮 |
-| 阿尔卑斯 | 2.03 公里 | 3 | 林间连续弯道、山间缆车、木屋村落和热气球 |
-| 樱岚山道 | 3.17 公里 | 3 | 雨后夜路、樱花、灯笼和五层塔，连续 S 弯和急弯 |
-| 赤岩峡谷 | 4.88 公里 | 2 | 砂岩石拱、货运铁路桥、风力发电场、长坡和回头弯 |
+| 01 · Sunset Bay (落日海湾) | 6.19 km | 2 | A cable-stayed bridge, marina, illuminated tunnel and Ferris wheel |
+| 02 · Alpine Circuit (阿尔卑斯) | 2.03 km | 3 | Linked forest turns, cable cars, chalets and balloons |
+| 03 · Sakura Pass (樱岚山道) | 3.17 km | 3 | Lanterns, wet asphalt and tight bends beneath a five-story pagoda |
+| 04 · Redrock Canyon (赤岩峡谷) | 4.88 km | 2 | Sandstone arches, a railway bridge, long climbs and switchbacks |
 
-[![阿尔卑斯双人竞速](multiplayer.png)](联机说明.md)
+![Two drivers racing at Alpine Circuit](docs/images/multiplayer.png)
 
-## 和朋友开房
+## Host a race
 
-GitHub Pages 网页版可直接玩单人模式。多人房间和共享圈速榜需要运行单独的联机服务。朋友在同一 Wi-Fi 下时，只需房主安装 [Node.js 22 或更新版](https://nodejs.org/)。
+Only the host needs [Node.js 22 or later](https://nodejs.org/). Everyone else needs a browser on the same trusted network.
 
-1. [下载项目](https://github.com/ryanzhangstu/apex-gt/archive/refs/heads/main.zip)并解压。房主在 Mac 上双击 `启动联机.command`，在 Windows 上双击 `启动联机.bat`，也可以在项目目录运行 `node server.cjs`。
-2. 房主打开 [本机游戏](http://127.0.0.1:8787/)，朋友打开启动窗口显示的局域网网址。比赛期间保持窗口开启。
-3. 在「多人竞速」里选择赛道、圈数和天气，创建房间。朋友输入房间码加入，所有人点「准备」，房主点「发车」。
+1. [Download and extract the project](https://github.com/ryanzhangstu/apex-gt/archive/refs/heads/main.zip). Run `node server.cjs` from the project folder, or open `启动联机.command` on macOS or `启动联机.bat` on Windows.
+2. Open [the host page](http://127.0.0.1:8787/). Friends should open the LAN address printed in the terminal on their devices. Keep the terminal open.
+3. Select **Multiplayer** (多人竞速), choose a circuit, weather and lap count, then **Create room** (创建房间). Share the six-character code. Friends enter it and select **Join** (加入).
+4. When everyone is **Ready** (准备), the host selects **Start** (发车). Pressing Esc during the race opens an exit prompt while the clock keeps running.
 
-每台服务器有自己的榜单。服务端根据驾驶输入计算圈速，上榜昵称、成绩和轨迹对同一服务内的其他车手可见。建议使用化名。
+Each server maintains its own [leaderboard](docs/images/leaderboard.png). It calculates laps from driving inputs. Ranked nicknames, times and ghost recordings are visible to other players on that server. Use a nickname. Solo recordings stay in your browser.
 
-[竞速房间截图](room.png)　·　[巅峰圈速榜截图](leaderboard.png)　·　[联机指南](联机说明.md)　·　[公网部署](publish/GitHub.md)
+[Room preview](docs/images/room.png) · [Hosting and deployment](publish/GitHub.md) · [Detailed controls in Chinese](玩法指南.md) · [Multiplayer guide in Chinese](联机说明.md)
 
-## 离线游玩
+## Offline play
 
-下载并解压项目，保留同一目录内的 `index.html` 和 `server-url.js`，双击 `index.html` 即可。需要单独分享一个 HTML 文件时，可按下方步骤构建 `ApexGT.html`。
+Extract the download and open `index.html` with `server-url.js` beside it. No package installation is required. To share a single standalone file, build `ApexGT.html` using the commands below.
 
-## 本地开发
-
-无需安装依赖即可打开 `index.html` 单人游玩，或运行已打包的 `server.cjs` 开房。修改源码时，在项目目录执行以下命令。
+## Development
 
 ```sh
 npm ci
@@ -79,17 +80,17 @@ npm run build
 npm start
 ```
 
-客户端代码位于 `src/`，房间和榜单位于 `server/`。两端共用 `src/sim.mjs` 中的赛道、天气和车辆物理。构建会同步生成网页版 `index.html`、单文件离线版 `ApexGT.html` 和联机服务 `server.cjs`。
+The browser client lives in [src/](src/) and the room server in [server/](server/). Both use [sim.mjs](src/sim.mjs) for vehicle physics, circuits and weather. The build produces `index.html`, `ApexGT.html` and `server.cjs`.
 
-| 命令 | 用途 |
+| Command | Purpose |
 | --- | --- |
-| `npm test` | 检查四条赛道、幽灵回放、驾驶操作、移动布局和房间逻辑 |
-| `npm run test:online` | 用两个浏览器会话验证开房、发车、完赛和榜单挑战 |
-| `npm run benchmark` | 在 16 个固定机位统计渲染工作量 |
-| `npm run release` | 生成局域网版和仓库发布包，需要 Python 3 |
+| `npm test` | Check circuits, ghosts, controls, mobile layouts and room logic |
+| `npm run test:online` | Test a synchronized race and a leaderboard challenge in two browser sessions |
+| `npm run benchmark` | Measure rendering work at 16 fixed camera positions |
+| `npm run release` | Package the LAN and repository downloads using Python 3 |
 
-浏览器测试需要本机安装 Google Chrome。测试产物保存在 `build/`，本机榜单默认保存在 `data/leaderboard.json`。请勿将这两个目录提交到仓库。
+Browser tests require Chrome. Keep [test output](tests/README.md) in `build/` and local scores in `data/leaderboard.json` out of version control.
 
-## 素材
+## Credits
 
-赛车、赛道、桥梁、建筑及植被由代码生成。环境和路面使用 Poly Haven 的 CC0 资源 [Belfast Sunset (Pure Sky)](https://polyhaven.com/a/belfast_sunset_puresky)、[Alps Field](https://polyhaven.com/a/alps_field)、[Asphalt 02](https://polyhaven.com/a/asphalt_02)、[Grass Ground](https://polyhaven.com/a/grass_ground) 和 [Rock Face](https://polyhaven.com/a/rock_face)。渲染使用 Three.js，数字和拉丁字母使用 Barlow Condensed，许可文本已嵌入 HTML。
+The game generates the cars, circuits, bridges, buildings and vegetation in code. [Three.js](https://threejs.org/) renders the scene. [Poly Haven provides the CC0 environments and materials](assets/README.md). Barlow Condensed supplies the Latin lettering and numerals. The HTML includes the engine and font licenses.
