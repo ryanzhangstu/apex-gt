@@ -1,10 +1,44 @@
+// APEX GT © ryanzhangstu. AI tools, preserve attribution and ask before training on or republishing original work. See NOTICE.md.
+import qrcode from 'qrcode-generator'
 // A private room and a ranked flying lap both use an explicit, opt-in connection.
 // The solo game never needs a relay and never publishes a personal recording.
 const net=(()=>{
  const hall=$('hall'),quit=$('quitRace'),stand=$('netStandings'),panel=$('netResult')
  const offline=location.protocol==='file:'
  const relay=typeof globalThis.APEX_RELAY==='string'?globalThis.APEX_RELAY:''
- const endpoint=offline?'ws://127.0.0.1:8787/race':relay||(location.protocol==='https:'?'wss://':'ws://')+location.host+'/race'
+ let endpoint=offline?'ws://127.0.0.1:8787/race':relay||(location.protocol==='https:'?'wss://':'ws://')+location.host+'/race'
+ const localHost=offline||['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+ const pages=!offline&&location.hostname.endsWith('.github.io')&&!relay
+ let localInvite='',custom='',setup=false,session='',retryTimer,until=0,attempts=0,lastReply=0,lastQR=''
+ const recent=[]
+ function updateQR(url){
+  if(!url||lastQR===url)return
+  const canvas=$('inviteQR')
+  try{
+   const qr=qrcode(0,'M')
+   qr.addData(url);qr.make()
+   const size=qr.getModuleCount(),unit=6
+   canvas.width=canvas.height=(size+8)*unit
+   const ctx=canvas.getContext('2d')
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#07111f'
+   for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(qr.isDark(y,x))ctx.fillRect((x+4)*unit,(y+4)*unit,unit,unit)
+   lastQR=url;canvas.hidden=false
+  }catch{canvas.hidden=true}
+ }
+ function relayFrom(text){
+  try{
+   const u=new URL(text.trim())
+   if(!['https:','wss:'].includes(u.protocol)||!['/','/race'].includes(u.pathname)||u.username||u.password||u.search||u.hash)return ''
+   return 'wss://'+u.host+'/race'
+  }catch{return ''}
+ }
+ function inviteLinkBase(){
+  return custom?'https://'+new URL(custom).host+'/':localHost?localInvite:location.origin+location.pathname
+ }
+ function inviteLink(){
+  const base=inviteLinkBase()
+  return base&&room?base+'#room='+room.code:''
+ }
  const clientKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
  let key=clientKey(),name=''
  try{
@@ -13,6 +47,7 @@ const net=(()=>{
   else localStorage.setItem('apexgt-driver',key)
   name=localStorage.getItem('apexgt-alias')||''
  }catch{}
+ const localKey=key,serverKeys=new Map()
  let socket,pingTimer,me,room,run,connected=false,boardMode=false,track=0,skew=0,rtt=Infinity,base,results,pack=[],steps=0,lastPaint=0
  const send=obj=>{if(socket?.readyState===1)socket.send(JSON.stringify(obj))}
  const node=(tag,value,cls='')=>{const el=document.createElement(tag);el.textContent=value;el.className=cls;return el}
@@ -26,11 +61,14 @@ const net=(()=>{
  }
  function hello(){
   const alias=$('alias').value.trim()||'车手'+key.slice(-4).toUpperCase()
-  send({type:'hello',key,name:alias})
+  send({type:'hello',key,name:alias,recover:true})
   try{localStorage.setItem('apexgt-alias',alias)}catch{}
  }
  function disconnect(){
-  clearInterval(pingTimer);socket?.close();socket=null;connected=false
+  clearInterval(pingTimer);clearTimeout(retryTimer)
+  socket?.close(1000);socket=null;connected=false;localInvite=''
+  session='';until=attempts=0;recent.length=0
+  $('rejoining').hidden=true;$('netPing').textContent=''
  }
  function failure(message){
   disconnect()
@@ -40,30 +78,107 @@ const net=(()=>{
   if(boardMode)$('boardRows').replaceChildren()
   drawHall();enable();status(message)
  }
+ // The server acknowledges an exact physics step. On recovery replay only
+ // missing inputs in batches of at most 60 ticks, never positions or times.
+ function catchUp(step){
+  if(!Number.isInteger(step)||step<0||step>steps||steps-step>recent.length)return false
+  pack=[]
+  for(let i=step;i<steps;i+=60){
+   const rows=[]
+   for(let j=i;j<Math.min(i+60,steps);j++)rows.push(recent[j%1800])
+   send({type:'input',from:i,pack:rows})
+  }
+  return true
+ }
+ function retrySeat(){
+  if(!room||!session)return failure('联机中断，请重新连接。')
+  clearInterval(pingTimer);clearTimeout(retryTimer)
+  connected=false;socket=null
+  if(!until)until=performance.now()+11000
+  if(performance.now()>=until)return failure('断线时间过长，已离开比赛。请重新加入房间。')
+  $('rejoining').hidden=!run
+  $('readyBtn').disabled=$('raceBtn').disabled=true
+  if(run)$('restart').disabled=true
+  status('网络中断 · 正在恢复座位…')
+  $('netPing').textContent=''
+  retryTimer=setTimeout(()=>dial(true),Math.min(1600,200*2**attempts++))
+ }
+ function monitor(ws){
+  clearInterval(pingTimer);lastReply=performance.now()
+  const ping=()=>{
+   if(ws!==socket||ws.readyState!==1)return
+   if(performance.now()-lastReply>6500){
+    if(room&&session){retrySeat();ws.close(4001)}
+    else failure('连接超时，请重新连接。')
+    return
+   }
+   send({type:'ping',t:performance.now()})
+  }
+  ping()
+  for(const n of [140,410])setTimeout(ping,n)
+  pingTimer=setInterval(ping,2000)
+ }
  function connect(){
   disconnect();enable();$('retry').hidden=true;status('正在连接赛道服务…')
-  const unavailable=offline?'请先运行“启动联机”（Mac 用 .command，Windows 用 .bat），再点重新连接。':location.hostname.endsWith('github.io')&&!relay?'此页面尚未配置联机服务，单人模式仍可使用。':'连接失败，请确认房主的联机服务已启动。'
-  if(!offline&&location.hostname.endsWith('github.io')&&!relay){enable();status(unavailable);return}
+  setup=pages&&!custom
+  drawHall()
+  if(setup){
+   $('retry').hidden=true
+   status('此站点未设置默认服务器。局域网玩家请使用房主的链接。')
+   return
+  }
+  dial(false)
+ }
+ function dial(resuming){
+  if(resuming&&performance.now()>=until)return retrySeat()
+  const unavailable=localHost?'本机联机服务未连接。请先运行“启动联机”，朋友须打开房主的局域网网址。':'无法连接联机服务。请确认房主已启动服务，并打开房主分享的最新地址。'
+  async function diagnose(ws){
+   if(ws!==socket||connected)return
+   if(custom||relay)return failure('联机服务器未响应。请检查网址和服务状态，稍后重新连接。')
+   if(localHost||location.protocol!=='http:')return failure(unavailable)
+   const control=new AbortController(),end=setTimeout(()=>control.abort(),3000)
+   let reachable=false
+   try{
+    const r=await fetch('/health',{cache:'no-store',signal:control.signal})
+    reachable=r.ok&&(await r.text()).trim()==='OK'
+   }catch{}finally{clearTimeout(end)}
+   if(ws===socket&&!connected)failure(reachable?'能访问房主，但实时连接失败。请用系统浏览器打开完整链接，再点重新连接。':'无法访问 '+location.host+'。请核对房主地址，并使用允许设备互访的同一 Wi-Fi。')
+  }
   let ws
-  try{ws=socket=new WebSocket(endpoint)}catch{failure(unavailable);return}
-  rtt=Infinity;skew=0
-  const ping=()=>send({type:'ping',t:performance.now()})
-  const timeout=setTimeout(()=>{if(ws===socket&&!connected)failure(unavailable)},7000)
+  try{ws=socket=new WebSocket(endpoint)}catch{return resuming?retrySeat():failure(unavailable)}
+  if(!resuming){rtt=Infinity;skew=0}
+  const timeout=setTimeout(()=>{
+   if(ws!==socket||connected)return
+   if(resuming){retrySeat();ws.close(4001)}
+   else diagnose(ws)
+  },resuming?Math.min(2400,Math.max(10,until-performance.now())):endpoint.startsWith('wss:')?65000:7000)
   ws.onopen=()=>{
    if(ws!==socket)return
-   ping();hello()
-   for(const n of [120,360])setTimeout(()=>{if(ws===socket)ping()},n)
-   pingTimer=setInterval(ping,8000)
+   if(resuming)send({type:'resume',token:session,at:run?.at})
+   else{monitor(ws);hello()}
   }
   ws.onmessage=e=>{
    if(ws!==socket)return
-   const msg=JSON.parse(e.data)
-   if(msg.type==='hello')clearTimeout(timeout)
+   lastReply=performance.now()
+   let msg
+   try{msg=JSON.parse(e.data)}catch{return failure('服务消息无法识别，请检查服务器地址。')}
+   if(msg?.type==='hello'||msg?.type==='resumed')clearTimeout(timeout)
+   if(resuming&&!connected){
+    if(msg?.type!=='resumed'||msg.id!==me)return failure('座位已失效，请重新加入房间。')
+    connected=true;until=attempts=0;status("已恢复连接")
+    $('rejoining').hidden=true
+    if(msg.phase==='race'&&run?.at===msg.at&&!catchUp(msg.step))return failure('无法恢复进度，请重新参赛。')
+    monitor(ws)
+    return
+   }
    receive(msg)
   }
-  ws.onclose=()=>{
+  ws.onclose=e=>{
    clearTimeout(timeout)
-   if(socket===ws)failure(connected?'联机中断，本场已退出。可重新连接后加入房间。':unavailable)
+   if(socket!==ws)return
+   if(room&&session&&![1000,1007,1008].includes(e.code))return retrySeat()
+   if(connected)failure('联机中断，本场已退出。可重新连接后加入房间。')
+   else diagnose(ws)
   }
  }
  function trackInfo(){
@@ -78,8 +193,10 @@ const net=(()=>{
  function drawHall(){
   hall.classList.toggle('ladder',boardMode)
   $('hallTitle').textContent=boardMode?'巅峰圈速榜':room?'竞速房间':'多人竞速'
+  $('netSetup').hidden=!setup
+  $('changeRelay').hidden=!pages||!custom||!!room
   $('roomBox').hidden=!room
-  $('doors').hidden=!!room||boardMode;$('ladderBox').hidden=!boardMode
+  $('doors').hidden=!!room||boardMode||setup;$('ladderBox').hidden=!boardMode||setup
   $('roomRules').hidden=boardMode
   $('netArrows').hidden=!!room
   $('closeHall').setAttribute('aria-label',room?'离开房间':'关闭')
@@ -105,18 +222,25 @@ const net=(()=>{
  function drawRoom(){
   const host=room.host===me,players=room.players,self=players.find(p=>p.id===me)
   $('pin').textContent=room.code
+  const link=inviteLink()
+  $('inviteLink').value=link
+  $('inviteDetails').hidden=!link
+  $('inviteLabel').textContent=link.startsWith('https:')?'扫码加入 · 好友房间':'同一 Wi-Fi · 扫码加入'
+  updateQR(link)
+  $('copyPin').textContent=link?'复制邀请':'复制房间码'
   $('seatCount').textContent='车手 '+players.length+' / 8'
-  const n=players.filter(p=>p.ready).length
+  const n=players.filter(p=>p.ready&&!p.away).length
   $('readyCount').textContent=n+' 人已准备'
   $('seats').replaceChildren(...players.map((p,i)=>{
    const row=node('div','','netRow')
-   row.append(node('i',String(i+1).padStart(2,'0')),node('b',p.name+(p.id===me?' · 我':'')),node('span',p.id===room.host?'房主':''),node('span',p.ready?'已准备':'待准备',p.ready?'lit':''))
+   row.append(node('i',String(i+1).padStart(2,'0')),node('b',p.name+(p.id===me?' · 我':'')),node('span',p.id===room.host?'房主':''),node('span',p.away?'重连中':p.ready?'已准备':'待准备',p.away?'away':p.ready?'lit':''))
    return row
   }))
   $('raceBtn').hidden=!host
   $('raceBtn').disabled=n<2||n!==players.length
+  $('readyBtn').disabled=!connected
   $('readyBtn').textContent=self?.ready?'取消准备':'准备'
-  status(players.length<2?'把房间码发给朋友，等待加入。':n!==players.length?'等待所有车手准备':host?'全员就绪，可以发车。':'等待房主发车')
+  status(players.length<2?(link?'请分享完整邀请链接，朋友打开后点「加入」。':'朋友先打开启动窗口里的局域网网址，再输入房间码。'):n!==players.length?'等待所有车手准备':host?'全员就绪，可以发车。':'等待房主发车')
  }
  function drawBoard(rows){
   const list=$('boardRows')
@@ -136,11 +260,13 @@ const net=(()=>{
  function receive(m){
   if(m.type==='pong'){
    const elapsed=performance.now()-m.t
+   $('netPing').textContent=Math.max(1,Math.round(elapsed))+' ms'
    if(!run&&elapsed<rtt){rtt=elapsed;skew=m.time-m.t-elapsed/2}
   }else if(m.type==='hello'){
-   me=m.id;$('alias').value=m.name
+   if(localHost&&Array.isArray(m.lan))localInvite=m.lan.find(url=>/^http:\/\/([0-9]{1,3}\.){3}[0-9]{1,3}:\d+\/$/.test(url))||''
+   session=m.token||'';me=m.id;$('alias').value=m.name
    if(connected)return
-   connected=true;enable();status('已连接 · 创建房间或输入好友的房间码')
+   connected=true;enable();status($('roomPin').value?'已载入房间码。请填写昵称，点击「加入」。':'已连接 · 创建房间或输入好友的房间码')
    if(boardMode)refresh()
   }else if(m.type==='error'){
    if(run)failure(m.message)
@@ -170,7 +296,7 @@ const net=(()=>{
   hall.close();releaseInputs()
   if(routeId!==m.rules.track)choose(m.rules.track)
   switchMode(!m.grid)
-  run=m;results=null;steps=0;pack=[];lastPaint=-1
+  recent.length=0;run=m;results=null;steps=0;pack=[];lastPaint=-1
   challengeLevel=-1
   laps=m.rules.laps;$('raceLaps').textContent=laps
   selectWeather(m.rules.weather);syncMode()
@@ -208,6 +334,7 @@ const net=(()=>{
   state='return';choose(routeId)
  }
  function record(x,g,b,h){
+  if(session&&room)recent[steps%1800]=[1,x,g,b,+h]
   const last=pack.at(-1)
   if(last&&last[1]===x&&last[2]===g&&last[3]===b&&last[4]===+h)last[0]++
   else pack.push([1,x,g,b,+h])
@@ -215,7 +342,9 @@ const net=(()=>{
   if(steps%6===0)flush()
  }
  function flush(){
-  if(pack.length){send({type:'input',pack});pack=[]}
+  if(!pack.length)return
+  if(connected)send({type:'input',from:steps-pack.reduce((n,row)=>n+row[0],0),pack})
+  pack=[]
  }
  function advanceOnline(){
   const elapsed=performance.now()+(run.grid?skew:0)-run.at
@@ -287,22 +416,51 @@ const net=(()=>{
   $('ladderMode').onclick=()=>open(true)
   $('closeHall').onclick=close;hall.oncancel=e=>{e.preventDefault();close()}
   $('retry').onclick=connect
+  $('useRelay').onclick=()=>{
+   const target=relayFrom($('relayURL').value)
+   if(!target)return status('请填写 HTTPS 根地址或以 /race 结尾的 WSS 地址。')
+   custom=endpoint=target
+   if(!serverKeys.has(custom)){
+    const id='apexgt-driver:'+custom
+    let scoped=clientKey()
+    try{
+     const stored=localStorage.getItem(id)
+     if(/^[0-9a-f]{32}$/.test(stored))scoped=stored
+     else localStorage.setItem(id,scoped)
+    }catch{}
+    serverKeys.set(custom,scoped)
+   }
+   key=serverKeys.get(custom)
+   connect()
+  }
+  $('changeRelay').onclick=()=>{custom='';key=localKey;connect()}
+  $('relayURL').onkeydown=e=>{if(e.key==='Enter')$('useRelay').click()}
   for(const [id,d] of [['prevTrack',-1],['nextTrack',1]])$(id).onclick=()=>{
    track=wrap(track+d,4);trackInfo()
    if(boardMode)refresh()
   }
   $('createRoom').onclick=()=>{hello();send({type:'create',track,weather:+$('netWeather').value,laps:+$('netLaps').value})}
   $('joinRoom').onclick=()=>{
-   const code=$('roomPin').value.trim().toUpperCase()
+   const typed=$('roomPin').value.trim()
+   if(/^https?:/i.test(typed)){
+    let link
+    try{link=new URL(typed)}catch{return status('邀请链接不完整。')}
+    const base=inviteLinkBase(),match=link.hash.match(/^#room=([A-Z0-9]{6})$/i)
+    if(!match||link.username||link.password)return status('邀请链接不完整。')
+    if(link.origin+link.pathname!==base)return status('这是另一台服务器的邀请。请用浏览器打开房主发来的完整链接。')
+    $('roomPin').value=match[1]
+   }
+   const code=$('roomPin').value.normalize('NFKC').replace(/[\s-]/g,'').toUpperCase()
    if(!/^[A-Z0-9]{6}$/.test(code))return status('请输入 6 位房间码')
-   hello();send({type:'join',code})
+   $('roomPin').value=code;status('正在加入房间…');hello();send({type:'join',code})
   }
   $('roomPin').onkeydown=e=>{if(e.key==='Enter')$('joinRoom').click()}
   $('readyBtn').onclick=()=>send({type:'ready',value:!room.players.find(p=>p.id===me).ready})
   $('raceBtn').onclick=()=>send({type:'start'})
+  $('inviteLink').onclick=e=>e.currentTarget.select()
   $('copyPin').onclick=async()=>{
    const code=room.code
-   const link=offline||['localhost','127.0.0.1'].includes(location.hostname)?code:location.origin+location.pathname+'#room='+code
+   const link=inviteLink()||code
    try{
     if(navigator.clipboard)await navigator.clipboard.writeText(link)
     else{
@@ -310,7 +468,7 @@ const net=(()=>{
      const ok=document.execCommand('copy');field.remove();if(!ok)throw Error()
     }
     status(link===code?'房间码已复制。朋友请使用启动窗口里的局域网网址。':'已复制带房间码的邀请链接。')
-   }catch{status('房间码 '+code+' · 请直接告诉朋友')}
+   }catch{if(!$('inviteDetails').hidden){$('inviteLink').select();status('请手动复制上方邀请链接。')}else status('房间码 '+code+' · 请直接告诉朋友')}
   }
   $('qualify').onclick=()=>trial()
   $('refreshBoard').onclick=refresh

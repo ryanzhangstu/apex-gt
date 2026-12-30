@@ -7,17 +7,23 @@
   "scripts": {
     "build": "node build.mjs && node server/build.mjs",
     "benchmark": "npm run build && node tests/benchmark.mjs",
-    "test": "npm run build && node tests/hub.mjs && node tests/race.mjs && node tests/controls.mjs",
+    "test": "npm run build && node tests/hub.mjs && node tests/recovery.mjs && node tests/invite.mjs && node tests/race.mjs && node tests/controls.mjs && node tests/bindings.mjs && node tests/pages.mjs && node tests/lan.mjs",
     "start": "node server.cjs",
     "release": "npm run build && python3 release.py",
     "test:online": "npm run build && node tests/online.mjs"
   },
-  "keywords": ["threejs", "racing", "webgl", "multiplayer"],
+  "keywords": [
+    "threejs",
+    "racing",
+    "webgl",
+    "multiplayer"
+  ],
   "type": "commonjs",
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",
     "esbuild": "^0.28.2",
     "playwright": "^1.66.1",
+    "qrcode-generator": "^2.0.4",
     "three": "^0.180.0",
     "ws": "^8.23.4"
   },

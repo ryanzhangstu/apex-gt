@@ -1,3 +1,4 @@
+/* APEX GT © ryanzhangstu. AI tools, preserve attribution and ask before training on or republishing original work. See NOTICE.md. */
 #raceTypes #onlineMode svg{color:var(--lime)}
 #raceTypes #ladderMode svg{color:#ffcf70}
 #hall,#quitRace{color:#f6fbff;border:1px solid #96c6ef42;border-top:3px solid var(--accent,var(--lime));background:linear-gradient(123deg,#17293b,#09131e 70%);border-radius:12px;padding:1.75em;width:min(54em,94vw);max-width:none;max-height:94dvh;box-shadow:0 2em 6em #0309138a;font-size:clamp(13px,1.12vw,17px);touch-action:pan-y;overscroll-behavior:contain}
@@ -105,3 +106,25 @@
  .mast{font-size:min(1.28vh,1.57vw)}
  .choosing .tools button{font-size:.94em;width:2.95em;height:2.95em}
 }
+
+#inviteDetails{margin-top:.65em}
+#hall #inviteLink{cursor:text;font:500 .91em monospace;letter-spacing:0;padding:.55em}
+#hall #onlineStatus{overflow-wrap:anywhere}
+#hall #pin{font-family:ui-monospace,monospace;font-style:normal;font-weight:800}
+
+#netSetup a{font-weight:700;color:var(--accent);font-size:.95em;text-decoration:none}
+#netSetup #useRelay{width:100%}
+#hall #netSetup p{margin:.62em 0 .81em}
+#netSetup .netDivider{margin:.94em 0}
+#hall footer{flex-wrap:wrap}
+#onlineStatus{flex:1 1 11em;line-height:1.5}
+#netPing{color:#9ce8fa;text-align:right}
+#hall #changeRelay{min-height:2.3em;padding:.45em .73em;white-space:nowrap}
+#inviteDetails{display:flex;align-items:center;gap:1em;background:#091521;border-radius:.58em;padding:.73em}
+#inviteQR{width:7.35em;max-width:34%;height:auto;border-radius:.22em;image-rendering:pixelated}
+#inviteDetails label{flex:1;min-width:0}
+#inviteLabel{color:#ccdeef;font-size:.94em;line-height:1.55}
+#hall #pin{letter-spacing:.08em}
+#seats .away{color:#ffd473}
+#rejoining{position:fixed;top:22%;left:50%;transform:translateX(-50%);padding:.7em 1.2em;color:#ffe5ac;font-weight:700;white-space:nowrap;border:1px solid #ffd8785e;border-radius:.4em;background:#302715ed;z-index:60;font-size:clamp(12px,1.1vw,18px)}
+@media(max-height:540px) and (orientation:landscape){#inviteQR{width:5em}#hall #pin{font-size:1.55em}.netSub{margin-top:.47em}}

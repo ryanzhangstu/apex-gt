@@ -18,6 +18,13 @@ try{
   p.setDefaultTimeout(14000)
   p.on('pageerror',e=>{console.log('ERROR',e.message);errors.push(e.message)})
   p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('404')){errors.push(m.text().slice(0,500));console.log(m.text().slice(0,500))}})
+  await p.addInitScript(()=>{
+   const Native=window.WebSocket
+   window.connections=0
+   window.WebSocket=class extends Native{
+    constructor(...args){super(...args);window.raceSocket=this;window.connections++}
+   }
+  })
   await p.goto('http://127.0.0.1:18787/')
   await p.waitForSelector('#loading',{state:'hidden',timeout:40000})
   await p.click('#onlineMode')
@@ -31,12 +38,23 @@ try{
  await a.click('#nextTrack');await a.click('#nextTrack')
  await a.click('#createRoom');await a.waitForSelector('#pin')
  const pin=await a.innerText('#pin')
- await b.fill('#roomPin',pin);await b.click('#joinRoom')
+ // Paste a six-character code with a separator, as a phone may format it.
+ await b.fill('#roomPin',pin.slice(0,3)+' '+pin.slice(3).toLowerCase());await b.click('#joinRoom')
  await a.waitForSelector('#seats .netRow:nth-child(2)')
+ await b.waitForSelector('#seats .netRow:nth-child(2)')
+ assert.equal(await b.innerText('#pin'),pin)
  await b.click('#readyBtn')
  assert.ok(await a.isDisabled('#raceBtn'))
  await a.click('#readyBtn')
  await a.waitForSelector('#raceBtn:enabled')
+ const interrupt=async p=>{
+  const before=await p.evaluate(()=>{raceSocket.close(4001);return window.connections})
+  await p.waitForFunction(n=>window.connections>n&&raceSocket.readyState===1&&document.getElementById('netLight').classList.contains('live'),before)
+  await p.waitForSelector('#rejoining',{state:'hidden'})
+ }
+ await interrupt(a)
+ await a.waitForSelector('#raceBtn:enabled')
+ assert.equal(await a.innerText('#pin'),pin)
  await shot(a,'lobby')
  console.log('Lobby ready',pin)
  await a.click('#raceBtn')
@@ -49,7 +67,10 @@ try{
  const times=await Promise.all([clock(a),clock(b)])
  console.log('Synchronized',times)
  assert.ok(Math.abs(times[0]-times[1])<.35)
+ await interrupt(b)
  await a.waitForTimeout(2300)
+ assert.ok(await a.locator('#hall').isHidden()&&await b.locator('#hall').isHidden())
+ console.log('Lobby and mid-race reconnect OK')
  await shot(a,'drive')
  await b.keyboard.up('w');await b.waitForTimeout(900);await b.keyboard.down('w')
  await shot(b,'chase')
