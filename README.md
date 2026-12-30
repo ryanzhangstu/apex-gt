@@ -14,7 +14,7 @@ Race seven rivals through a storm at Sunset Bay or chase your own ghost around t
 
 Pick **02 · Alpine Circuit** (阿尔卑斯) and **Race** (常规比赛). Press **Space** to start, then hold **W**. When the route ahead turns red on the minimap, lift off the throttle and tap **S** before turning. Accelerate as you straighten the wheel.
 
-| Action | Keyboard |
+| Action | Default keys |
 | --- | --- |
 | Accelerate / brake | W / S or ↑ / ↓ |
 | Steer | A / D or ← / → |
@@ -22,6 +22,8 @@ Pick **02 · Alpine Circuit** (阿尔卑斯) and **Race** (常规比赛). Press 
 | Change camera / open [driving settings](docs/images/settings.png) | C / O |
 | Pause / restart a solo race | Esc / R |
 | Cycle weather / toggle AI collisions | T / B on the circuit screen |
+
+**Make the controls yours.** Open **驾驶设置** with **O** on the circuit screen or from the solo pause menu. Choose [键位绑定](docs/images/bindings.png), click a key and press its replacement. Assign a second key for each pedal and steering direction. Confirm a swap if a key is taken, press **Esc** to cancel, or restore all defaults. Changes stay in this browser and apply to online races too.
 
 On a phone, use one thumb to steer and the other for the pedals. If the frame rate drops, open driving settings (驾驶设置) and lower the graphics quality. The [corner guide](docs/images/guide.png) shows where to slow down.
 
@@ -57,12 +59,18 @@ Your browser saves personal records and ghosts locally. Switching browsers, clea
 
 ## Host a race
 
-Only the host needs [Node.js 22 or later](https://nodejs.org/). Everyone else needs a browser on the same trusted network.
+For a LAN race, only the host needs [Node.js 22 or later](https://nodejs.org/). Everyone else needs a browser on the same trusted network.
 
 1. [Download and extract the project](https://github.com/ryanzhangstu/apex-gt/archive/refs/heads/main.zip). Run `node server.cjs` from the project folder, or open `启动联机.command` on macOS or `启动联机.bat` on Windows.
 2. Open [the host page](http://127.0.0.1:8787/). Friends should open the LAN address printed in the terminal on their devices. Keep the terminal open.
-3. Select **Multiplayer** (多人竞速), choose a circuit, weather and lap count, then **Create room** (创建房间). Share the six-character code. Friends enter it and select **Join** (加入).
+3. Select **Multiplayer** (多人竞速), choose a circuit, weather and lap count, then **Create room** (创建房间). Share the invitation link or QR code. It fills the six-character code automatically. Friends choose a different nickname and select **Join** (加入).
 4. When everyone is **Ready** (准备), the host selects **Start** (发车). Pressing Esc during the race opens an exit prompt while the clock keeps running.
+
+**If the room won’t open**, ask a friend to open the host’s LAN address with `/health` appended. If it never shows `OK`, check that both devices can reach each other. Some guest networks isolate devices. Use a trusted network that allows peer connections, or a shared server.
+
+**Brief dropouts.** Keep the tab open. Room seats are held for up to 12 seconds after the server detects an interruption. The game retries and resends missing inputs while the clock runs. Refreshing, leaving the race or losing a ranked lap does not support recovery.
+
+**Across networks.** There is no default public room server. On the website, enter a trusted APEX GT server’s HTTPS address under **多人竞速**. Everyone must use the same server. The [deployment guide](publish/GitHub.md) includes an optional [Render configuration](render.yaml).
 
 Each server maintains its own [leaderboard](docs/images/leaderboard.png). It calculates laps from driving inputs. Ranked nicknames, times and ghost recordings are visible to other players on that server. Use a nickname. Solo recordings stay in your browser.
 
@@ -93,4 +101,6 @@ Browser tests require Chrome. Keep [test output](tests/README.md) in `build/` an
 
 ## Credits
 
-The game generates the cars, circuits, bridges, buildings and vegetation in code. [Three.js](https://threejs.org/) renders the scene. [Poly Haven provides the CC0 environments and materials](assets/README.md). Barlow Condensed supplies the Latin lettering and numerals. The HTML includes the engine and font licenses.
+The game generates the cars, circuits, bridges, buildings and vegetation in code. [Three.js](https://threejs.org/) renders the scene. [Poly Haven provides the CC0 environments and materials](assets/README.md). Barlow Condensed supplies the Latin lettering and numerals. Invitations use qrcode-generator locally. The HTML embeds third-party notices.
+
+APEX GT by **ryanzhangstu** · [Creator credit and reuse requests](NOTICE.md)

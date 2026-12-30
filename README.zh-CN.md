@@ -14,7 +14,7 @@
 
 打开游戏，选择「阿尔卑斯」和「常规比赛」。这条赛道最短，适合先熟悉刹车点。按空格发车，按住 W 加速。小地图前方路线变红时松开油门，入弯前轻点 S，回正方向后再加速。
 
-| 操作 | 键盘 |
+| 操作 | 默认键位 |
 | --- | --- |
 | 加速 / 刹车 | W / S 或 ↑ / ↓ |
 | 左转 / 右转 | A / D 或 ← / → |
@@ -22,6 +22,8 @@
 | 换视角 / 驾驶设置 | C / O |
 | 单人暂停 / 重新比赛 | Esc / R |
 | 切换天气 / 开关电脑车碰撞 | 选场时按 T / B |
+
+**自定义按键**　在选场界面按 **O**，或从单人暂停菜单进入「驾驶设置 → [键位绑定](docs/images/bindings.png)」。点击键帽后按新键，加速、刹车和左右转向都可设置备用键。发生冲突时可确认交换，按 Esc 取消录入，也可一键恢复默认。设置保存在当前浏览器，联机驾驶也会沿用。
 
 手机支持多点触控，电脑支持标准手柄。[过弯引导](docs/images/guide.png)会提示减速位置。建议使用支持 WebGL 2 的浏览器。如果画面卡顿，可在[驾驶设置](docs/images/settings.png)中调低画质。
 
@@ -61,7 +63,13 @@ GitHub Pages 网页版可直接玩单人模式。多人房间和共享圈速榜�
 
 1. [下载项目](https://github.com/ryanzhangstu/apex-gt/archive/refs/heads/main.zip)并解压。房主在 Mac 上双击 `启动联机.command`，在 Windows 上双击 `启动联机.bat`，也可以在项目目录运行 `node server.cjs`。
 2. 房主打开 [本机游戏](http://127.0.0.1:8787/)，朋友打开启动窗口显示的局域网网址。比赛期间保持窗口开启。
-3. 在「多人竞速」里选择赛道、圈数和天气，创建房间。朋友输入房间码加入，所有人点「准备」，房主点「发车」。比赛中按 Esc 会弹出退出确认，计时仍在继续。
+3. 在「多人竞速」里选择赛道、圈数和天气，创建房间。朋友扫码或打开邀请链接，六位房间码会自动填入。选一个不同的昵称，点「加入」。所有人点「准备」，房主点「发车」。比赛中按 Esc 会弹出退出确认，计时仍在继续。
+
+**进不去房间时**，请朋友打开房主窗口列出的 `/health` 地址。若一直看不到 `OK`，请确认房主服务仍在运行、两台设备可以互访。访客网络可能隔离设备，这时需要换到允许互访的可信网络，或连接同一台公网服务。
+
+**短时掉线时**，保持游戏页面打开。服务器发现断线后最多保留座位 12 秒。游戏会自动重连并补发缺失的驾驶操作，比赛继续计时。刷新、主动退出和单人榜单挑战不支持续赛。
+
+**跨网络比赛**需要大家都能访问的服务器。本站未设置默认公网服务。已有可信的 APEX GT 服务时，在网页版「多人竞速」里填入其 HTTPS 地址即可。仓库已准备好 [Render 配置](render.yaml)和[部署说明](publish/GitHub.md)。
 
 每台服务器有自己的榜单。服务端根据驾驶输入计算圈速，上榜昵称、成绩和轨迹对同一服务内的其他车手可见。建议使用化名。
 
@@ -94,4 +102,6 @@ npm start
 
 ## 素材
 
-赛车、赛道、桥梁、建筑及植被由代码生成。环境和路面使用 Poly Haven 的 CC0 资源 [Belfast Sunset (Pure Sky)](https://polyhaven.com/a/belfast_sunset_puresky)、[Alps Field](https://polyhaven.com/a/alps_field)、[Asphalt 02](https://polyhaven.com/a/asphalt_02)、[Grass Ground](https://polyhaven.com/a/grass_ground) 和 [Rock Face](https://polyhaven.com/a/rock_face)。渲染使用 Three.js，数字和拉丁字母使用 Barlow Condensed，许可文本已嵌入 HTML。
+赛车、赛道、桥梁、建筑及植被由代码生成。环境和路面使用 Poly Haven 的 CC0 资源 [Belfast Sunset (Pure Sky)](https://polyhaven.com/a/belfast_sunset_puresky)、[Alps Field](https://polyhaven.com/a/alps_field)、[Asphalt 02](https://polyhaven.com/a/asphalt_02)、[Grass Ground](https://polyhaven.com/a/grass_ground) 和 [Rock Face](https://polyhaven.com/a/rock_face)。渲染使用 Three.js，数字和拉丁字母使用 Barlow Condensed，邀请二维码用 qrcode-generator 在本机生成。第三方许可文本已嵌入 HTML。
+
+作者 **ryanzhangstu**　·　[署名与使用说明](NOTICE.md)

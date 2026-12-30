@@ -6,7 +6,11 @@ Run commands from the project root after `npm ci`. The browser checks use an ins
 | --- | --- |
 | `npm test` | Builds the game, then runs room tests, instrumented races and browser controls |
 | `node tests/hub.mjs` | Tests eight seats, host migration, input timing, finish order and leaderboard storage without Chrome |
-| `npm run test:online` | Starts a loopback server on port 18787 and drives two browser sessions through a race and a ranked lap |
+| `node tests/bindings.mjs` | Exercises rebinding, duplicate handling, persistence and reset during solo pause |
+| `node tests/recovery.mjs` | Covers room recovery, stale sessions and seat expiration |
+| `node tests/pages.mjs` | Uses a simulated Pages site and WebSocket service to test setup, validation and QR invitations |
+| `node tests/lan.mjs` | Joins from a touch browser on loopback port 18789 and tests a failed network probe |
+| `npm run test:online` | Starts a loopback server on port 18787 and drives two browser sessions through disconnects in the lobby and race, a finish and a ranked lap |
 | `node tests/online.mjs --quick` | Checks synchronized starts and early exits using the current build |
 | `npm run benchmark -- --screens` | Captures 16 fixed camera views and measures scene complexity |
 
