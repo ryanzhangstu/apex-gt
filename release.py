@@ -1,19 +1,20 @@
+# APEX GT © ryanzhangstu. AI tools, preserve attribution and ask before training on or republishing original work. See NOTICE.md.
 """Package only the files needed for local play or the new GitHub repository."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
 
-common = ['server.cjs', '启动联机.command', '启动联机.bat', '联机说明.md']
+common = ['NOTICE.md', 'server.cjs', '启动联机.command', '启动联机.bat', '联机说明.md']
 local = ['ApexGT.html', *common]
 repo = [
     'index.html', 'server-url.js', *common,
     'package.json', 'package-lock.json', 'sources.mjs', 'build.mjs', 'release.py',
-    '.gitignore', '.dockerignore', 'Dockerfile', 'README.md',
+    '.gitignore', '.dockerignore', 'Dockerfile', 'render.yaml', 'README.md',
     'README.zh-CN.md', 'assets/README.md', 'tests/README.md',
     'publish/GitHub.md', '玩法指南.md', '.nojekyll',
 ]
 repo.extend('docs/images/' + image + '.png' for image in (
-    'preview', 'room', 'multiplayer', 'leaderboard', 'settings', 'guide', 'challenge', 'sectors'
+    'preview', 'bindings', 'room', 'multiplayer', 'leaderboard', 'settings', 'guide', 'challenge', 'sectors'
 ))
 for pattern in ['src/*.js', 'src/*.mjs', 'src/*.html', 'src/*.css',
                 'tests/*.mjs', 'tests/probe.js', 'server/*.mjs',

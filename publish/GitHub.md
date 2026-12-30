@@ -14,7 +14,11 @@ To host rooms across networks, run a single instance of `node server.cjs` or use
 | `ALLOWED_ORIGINS` | `https://ryanzhangstu.github.io` without a trailing slash or project path |
 | `SCORE_FILE` | A writable path on persistent storage, such as `/app/data/leaderboard.json` |
 
-Set `APEX_RELAY` in [server-url.js](../server-url.js) to the public WebSocket URL, for example `wss://example.org/race`. Never include secrets. Rooms live in memory. Verify a two-player start and confirm that leaderboard results survive a restart.
+[render.yaml](../render.yaml) is an optional single-instance Docker blueprint. No service is provisioned by this repository. If you later choose to deploy it, review the [blueprint](https://render.com/docs/blueprint-spec) and [free instance limits](https://render.com/docs/free) first. The sample uses ephemeral storage. Scores can disappear on restart or redeploy.
+
+Open the deployed HTTPS host and verify that `/health` returns `OK`. On the Pages site, use **多人竞速** to enter that HTTPS address and test with a friend before configuring a default. Only connect to servers you trust.
+
+To set a default, set `APEX_RELAY` in [server-url.js](../server-url.js) to the public WebSocket URL, for example `wss://example.org/race`. Never include secrets. Rooms live in memory. Verify a two-player start and confirm that leaderboard results survive a restart.
 
 [中文首页](../README.zh-CN.md)
 
@@ -37,6 +41,12 @@ Set `APEX_RELAY` in [server-url.js](../server-url.js) to the public WebSocket UR
 - 两个浏览器分别通过 Pages 地址进入同一个房间，测试发车和完赛。跑一次榜单挑战，重启服务后核对成绩是否保留。
 
 当前用于朋友间竞速。公开大规模运营前应增加账号、内容管理和服务容量控制。服务端重算行驶轨迹，但不能鉴别自动驾驶脚本。
+
+## 可选的 Render 部署
+
+仓库中的 [render.yaml](../render.yaml) 只提供单实例 Docker 配置，尚未开通服务。若日后自行部署，请先确认部署计划和费用。示例没有持久磁盘，服务重启或重新部署可能清空榜单。房间和短时重连信息仅在当前进程中有效。
+
+部署后，先检查服务地址下的 `/health` 是否返回 `OK`。打开 GitHub Pages 的「多人竞速」，手动填写该服务的 HTTPS 地址，确认能扫码、加入、发车。仅在需要给所有访客指定默认服务时再编辑 `server-url.js`。
 
 ## 维护
 

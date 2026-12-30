@@ -1,0 +1,13 @@
+# Optional single-instance deployment. Room state is held in memory.
+services:
+  - type: web
+    name: apex-gt
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://ryanzhangstu.github.io
+      - key: SCORE_FILE
+        value: /app/data/leaderboard.json
