@@ -1,3 +1,4 @@
+// APEX GT © ryanzhangstu. AI tools, preserve attribution and ask before training on or republishing original work. See NOTICE.md.
 import {randomInt,randomUUID} from 'node:crypto'
 import {readFileSync,writeFileSync,renameSync,mkdirSync} from 'node:fs'
 import {dirname} from 'node:path'
@@ -59,7 +60,7 @@ function consume(a,pack,now){
  return true
 }
 export function createHub(file,now=Date.now){
- const clients=new Set(),rooms=new Map()
+ const clients=new Set(),rooms=new Map(),sessions=new Map()
  let boards=routes.map(()=>[])
  try{boards=JSON.parse(readFileSync(file,'utf8'))}catch(e){if(e.code!=='ENOENT')throw e}
  function board(c,track){
@@ -86,7 +87,7 @@ export function createHub(file,now=Date.now){
  function each(r,msg){for(const c of r.members)c.send(msg)}
  function room(r){
   each(r,{type:'room',code:r.code,host:r.members[0].id,rules:r.rules,phase:r.phase,
-   players:r.members.map(c=>({id:c.id,name:c.name,ready:c.ready}))})
+   players:r.members.map(c=>({id:c.id,name:c.name,ready:c.ready,away:!!c.deadline}))})
  }
  function standings(r){
   const done=r.grid.every(a=>a.ms!==null||a.out)
@@ -111,14 +112,15 @@ export function createHub(file,now=Date.now){
   if(m.type==='hello'&&!c.room&&!c.car){
    if(!/^[0-9a-f]{32}$/.test(String(m.key)))return err('车手标识无效')
    c.key=String(m.key);c.name=Array.from(String(m.name||'').replace(/[^\p{L}\p{N} _-]/gu,'').trim()).slice(0,12).join('')||'车手'
-   c.send({type:'hello',id:c.id,name:c.name});return
+   if(m.recover&&!c.token){c.token=randomUUID();sessions.set(c.token,c)}
+   c.send({type:'hello',id:c.id,name:c.name,token:c.token});return
   }
   if(!c.key)return err('请重新连接')
   if(m.type==='leave'){leave(c);c.car=null;c.send({type:'left'});return}
   if(m.type==='input'){
    const a=c.car
    if(!a||a.ms||a.out)return
-   if(!consume(a,m.pack,now())){
+   if((m.from!==undefined&&m.from!==a.step)||!consume(a,m.pack,now())){
     a.out=true;err('同步中断，请重新参赛')
     if(c.room)standings(c.room)
     return
@@ -140,7 +142,7 @@ export function createHub(file,now=Date.now){
      rooms.set(code,target)
     }else{
      target=rooms.get(m.code)
-     if(!target)return err('找不到房间，请核对房间码')
+     if(!target)return err('此服务器没有该房间。请打开房主的完整邀请链接，确认房间仍在等待发车。')
      if(target.phase!=='lobby')return err('比赛已开始，请等下一场')
      if(target.members.length>=8)return err('房间已满')
      if(target.members.some(p=>p.name===c.name))return err('昵称重复，换一个试试')
@@ -163,24 +165,54 @@ export function createHub(file,now=Date.now){
   if(m.type==='retire'&&r.phase==='race'&&!c.car.ms){c.car.out=true;standings(r);return}
   if(c!==r.members[0])return err('只有房主可以发车')
   if(m.type==='start'&&r.phase==='lobby'){
-   if(r.members.length<2||!r.members.every(p=>p.ready))return err('至少两人参加，全部准备后发车')
+   if(r.members.length<2||!r.members.every(p=>p.ready&&!p.deadline))return err('至少两人参加，全部准备后发车')
    const at=now()+4000
    r.phase='race';r.at=at
    r.grid=r.members.map((p,i)=>p.car=racer(p,i,r.members.length,r.rules,at,false))
-   each(r,{type:'go',at,rules:r.rules,grid:r.grid.map(a=>({id:a.id,name:a.name,x:a.p.x}))})
+   r.start={type:'go',at,rules:r.rules,grid:r.grid.map(a=>({id:a.id,name:a.name,x:a.p.x}))}
+   each(r,r.start)
   }
   if(m.type==='again'&&r.phase==='done'){
    for(const p of r.members){p.car=null;p.ready=false}
-   r.phase='lobby';r.grid=null;room(r)
+   r.phase='lobby';r.grid=r.start=null;room(r)
   }
  }
+ // Recovery tokens live only in the two endpoints. Room codes and public
+ // driver IDs never authorize taking a seat. Detach stale sockets on transfer.
+ function drop(c){
+  sessions.delete(c.token);clients.delete(c);leave(c)
+ }
  function connect(send){
-  const c={id:randomUUID(),send,room:null,car:null}
+  let c={id:randomUUID(),send,room:null,car:null}
   clients.add(c)
-  return {handle:m=>handle(c,m),close(){leave(c);clients.delete(c)}}
+  return {
+   handle(m){
+    if(c.send!==send)return
+    if(m?.type!=='resume')return handle(c,m)
+    const prev=sessions.get(m.token)
+    if(c.key||!prev?.room||prev===c||(prev.deadline&&now()>=prev.deadline)){
+     send({type:'error',message:'座位已释放，请重新加入房间。'});return
+    }
+    drop(c);c=prev;c.send=send;c.deadline=0
+    const r=c.room
+    send({type:'resumed',id:c.id,step:c.car?.step||0,phase:r.phase,at:r.at})
+    room(r)
+    if(r.phase==='race'&&m.at!==r.at)send(r.start)
+    if(r.phase==='done'||(r.phase==='race'&&c.car?.ms))standings(r)
+   },
+   close(unexpected=false){
+    if(c.send!==send)return
+    c.send=()=>{}
+    if(unexpected&&c.token&&c.room){
+     c.deadline=now()+12000
+     room(c.room)
+    }else drop(c)
+   }
+  }
  }
  function pulse(){
   for(const c of clients){
+   if(c.deadline&&now()>=c.deadline){drop(c);continue}
    const a=c.car
    if(!a||a.ms||a.out)continue
    const elapsed=now()-a.at
