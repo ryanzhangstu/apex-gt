@@ -1,3 +1,4 @@
+// APEX GT © ryanzhangstu. AI tools, preserve attribution and ask before training on or republishing original work. See NOTICE.md.
 // Preferences are intentionally independent of race records and ghosts.
 const optionKey='apexgt-preferences-v1'
 const choices={quality:['auto','fast','high'],guide:['off','corner','line'],camera:['dynamic','steady']}

@@ -1,3 +1,4 @@
+// APEX GT © ryanzhangstu. AI tools, preserve attribution and ask before training on or republishing original work. See NOTICE.md.
 // Challenge targets stay fixed for an entire attempt, even when a lap sets a new PB.
 let challenge=false,challengeLevel=-1,challengeVisible=true,targetLap=null,lapLaunch=null
 const hasRivals=()=>!challenge||challengeLevel>=0

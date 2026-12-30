@@ -1,3 +1,4 @@
+// APEX GT © ryanzhangstu. AI tools, preserve attribution and ask before training on or republishing original work. See NOTICE.md.
 // Driver aids only read the track. They never modify steering, grip or timing.
 let guideArrows
 const guideDot=new T.Object3D(),guideAim=new V()

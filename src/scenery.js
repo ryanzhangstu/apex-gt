@@ -1,3 +1,4 @@
+// APEX GT © ryanzhangstu. AI tools, preserve attribution and ask before training on or republishing original work. See NOTICE.md.
 let water,skylineWheel,reflector,streakLight
 function cornerBoards(){
  const boards=[]

@@ -1,3 +1,4 @@
+// APEX GT © ryanzhangstu. AI tools, preserve attribution and ask before training on or republishing original work. See NOTICE.md.
 let petals,lamps,headbeam,tailGlows
 function nightLighting(){
  sunDir.set(.46,.57,-.78).normalize()

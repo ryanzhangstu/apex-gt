@@ -11,3 +11,7 @@ ApexGT.html
 
 # macOS
 .DS_Store
+
+# Local signing material and release receipts
+.apex-private/
+ApexGT-LAN/

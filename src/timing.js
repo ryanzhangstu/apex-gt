@@ -1,3 +1,4 @@
+// APEX GT © ryanzhangstu. AI tools, preserve attribution and ask before training on or republishing original work. See NOTICE.md.
 // Keep timing in integer milliseconds and subtract cumulative splits. This
 // makes the three displayed sectors add up to the exact displayed lap time.
 const stint={laps:[],reference:null,current:null,noteUntil:0}

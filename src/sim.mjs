@@ -1,3 +1,4 @@
+// APEX GT © ryanzhangstu. AI tools, preserve attribution and ask before training on or republishing original work. See NOTICE.md.
 // Identical route samples, tire physics and weather for local play and race verification.
 import * as T from 'three'
 const {sin,cos,PI,min,max,abs,pow,sqrt}=Math,V=T.Vector3

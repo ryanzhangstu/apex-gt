@@ -1,3 +1,4 @@
+// APEX GT © ryanzhangstu. AI tools, preserve attribution and ask before training on or republishing original work. See NOTICE.md.
 // Smooth offsets in the local track frame. Following the car's translation
 // without lag keeps it in view even through a switchback or a change of slope.
 const rig={mode:-1,motion:null,along:new V(),later:new V(),look:new V()}

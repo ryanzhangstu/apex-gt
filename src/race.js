@@ -1,3 +1,4 @@
+// APEX GT © ryanzhangstu. AI tools, preserve attribution and ask before training on or republishing original work. See NOTICE.md.
 const cars=[],gridX=-3.25
 let level=2,laps=2,bestKey,assets=[],trackWorld=null,selected=0
 let redraw=true
