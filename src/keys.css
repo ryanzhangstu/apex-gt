@@ -1,0 +1,22 @@
+/* APEX GT © ryanzhangstu. AI tools, preserve attribution and ask before training on or republishing original work. See NOTICE.md. */
+#preferences [hidden]{display:none!important}
+.prefTabs{display:flex;gap:.3em;margin:0 0 1.14em;padding:.26em;background:#030c1599;border-radius:.55em;border:1px solid #97bad22e}
+.prefTabs button{flex:1;border-radius:.36em;min-height:2.55em;font-size:.94em;color:#afc2d3;font-weight:750;letter-spacing:.075em}
+.prefTabs button[aria-pressed=true]{background:#304458;color:white;box-shadow:inset 0 -2px var(--lime)}
+#preferences.editingKeys{width:min(49em,94vw)}
+#keyPane{display:flex;flex-direction:column;gap:.75em}
+#keyColumns{display:grid;grid-template-columns:1fr 1fr;gap:1.6em;overflow:auto;max-height:min(49dvh,39em);overscroll-behavior:contain;scrollbar-color:#475c72 #0b1624;scrollbar-width:thin;padding-right:.45em}
+#keyColumns section>div{display:flex;align-items:center;gap:.45em;min-height:2.92em;border-bottom:1px solid #b7d7f01c}
+#keyColumns span{font-size:.95em;margin-right:auto;font-weight:600}
+#keyColumns h3{margin:0;padding:.35em 0 .65em;background:#132332;color:var(--lime);font-size:.95em;letter-spacing:.09em;position:sticky;top:0}
+#keyColumns button,#resetKeys,#swapKeys{padding:.48em .75em;border-radius:.4em;background:#243747;border:1px solid #87afc846;font-size:.89em;font-weight:700;white-space:nowrap}
+#keyColumns button{min-width:4.4em;box-shadow:0 2px #050e17}
+#keyColumns button.custom{color:#8eeefa;border-color:#8eeefa73}
+#keyColumns button:hover,#resetKeys:hover{background:#385367}
+#keyColumns button[aria-pressed=true],#swapKeys{background:var(--lime);color:#142029}
+.keyActions{display:flex;align-items:center;gap:.8em;min-height:2.9em}
+#keyStatus{font-size:.88em;color:#cadbe8;line-height:1.5;flex:1}
+#preferences.editingKeys #donePrefs{margin-top:.65em}
+#keyPane small{color:#a8c0d1;line-height:1.6}
+@media(max-width:650px){#keyColumns{grid-template-columns:1fr;gap:1em}#keyColumns section>div{min-height:3.4em}.keyActions{flex-wrap:wrap}#keyStatus{flex-basis:100%}}
+@media(max-height:540px){#keyColumns{max-height:35dvh}#keyPane small{display:none}.prefTabs{margin-bottom:.5em}}

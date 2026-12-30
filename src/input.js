@@ -1,3 +1,4 @@
+// APEX GT © ryanzhangstu. AI tools, preserve attribution and ask before training on or republishing original work. See NOTICE.md.
 // Keyboard, fingers and a standard gamepad can be used at the same time.
 // Releasing one source must not cancel another source holding the same action.
 const keys=new Set(),touches=new Map(),touchKeys=new Set()
@@ -60,24 +61,26 @@ function gamepadInput(){
  pad.throttle=trigger(7);pad.brake=trigger(6);pad.hand=!!b[2]?.pressed
 }
 function bindInputs(){
+ bindings.init()
  try{checkPad=!!navigator.getGamepads?.().length}catch{}
  addEventListener('gamepadconnected',()=>checkPad=true)
  addEventListener('gamepaddisconnected',()=>{neutralPad();padButtons=0})
  addEventListener('blur',loseFocus)
  addEventListener('pagehide',loseFocus)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)loseFocus()})
- addEventListener('keyup',e=>keys.delete(e.code))
+ addEventListener('keyup',e=>keys.delete(bindings.translate(e.code)))
  addEventListener('keydown',e=>{
-  if(net.modal)return
-  if(net.run&&['KeyR','KeyB','KeyO','KeyH'].includes(e.code))return
-  if(e.metaKey||e.altKey||e.ctrlKey||state==='loading')return
-  const code=e.code
+  if(net.modal||bindings.capture(e))return
+  if(e.metaKey||e.altKey||e.ctrlKey||state==='loading'||e.isComposing)return
+  const code=bindings.translate(e.code)
+  if(net.run&&['KeyR','KeyB','KeyO','KeyH'].includes(code))return
   if(preferences.open){
    if(code==='KeyO'&&!e.repeat)preferences.close()
    return
   }
-  if((code==='Enter'||code==='Space')&&e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return
-  if(code==='Space'||code.startsWith('Arrow'))e.preventDefault()
+  if((e.code==='Enter'||e.code==='Space')&&e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return
+  if(!code)return
+  if(e.code==='Enter'||e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()
   if(e.repeat){
    if((state==='count'||state==='running')&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(code))keys.add(code)
    return
