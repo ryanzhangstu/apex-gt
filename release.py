@@ -18,7 +18,7 @@ repo.extend('docs/images/' + image + '.png' for image in (
 ))
 for pattern in ['src/*.js', 'src/*.mjs', 'src/*.html', 'src/*.css',
                 'tests/*.mjs', 'tests/probe.js', 'server/*.mjs',
-                'assets/*.jpg', 'assets/*.woff2']:
+                'assets/*.jpg', 'assets/*.webp', 'assets/*.woff2']:
     repo.extend(sorted(p.as_posix() for p in Path('.').glob(pattern)))
 
 def package(folder, name, files):
