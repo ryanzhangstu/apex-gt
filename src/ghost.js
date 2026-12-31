@@ -4,23 +4,24 @@ let challenge=false,challengeLevel=-1,challengeVisible=true,targetLap=null,lapLa
 const hasRivals=()=>!challenge||challengeLevel>=0
 const raceLevel=()=>challenge?challengeLevel:level
 const showGhost=()=>challenge?challengeVisible:replayOn
-function launchState(rows,saved){
+function launchState(rows,saved,rt=routes[routeId]){
  const first=rows[0],a=rows[1],b=rows[2]
  const slope=(r,u)=>10*(u[1]-r[1])/(u[0]-r[0])
  // Legacy traces stored centimetres and milliseconds. Extrapolate through
  // the first two intervals and undo the distance multiplier on the start line.
  const progress=slope(first,a)+(slope(first,a)-slope(a,b))*a[0]/b[0]
  const x=first[2]/100,slide=clamp(10*(a[2]-first[2])/a[0],-24,24)
- const estimate=clamp(progress/clamp(1+bend(startLine+2.6)*x,.87,1.13),0,77)
+ const estimate=clamp(progress/clamp(1+curveAt(rt,startLine+2.6)*x,.87,1.13),0,77)
  const controls=Array.isArray(saved)&&saved.length===7&&saved.every(Number.isFinite)?saved:[estimate,slide,0,0,first[5]?0:1,first[5],0]
  return {s:startLine,x,yaw:first[3]/1000,roll:first[4]/1000,braking:!!first[5],
   v:clamp(controls[0],0,77),slide:clamp(controls[1],-30,30),steer:clamp(controls[2],-1,1),
   skid:clamp(controls[3]),throttle:clamp(controls[4]),brake:clamp(controls[5]),pitch:clamp(controls[6],-.04,.04)}
 }
 function challengeTarget(){
- const rt=routes[routeId]
+ const rt=routes[selected]
+ if(!rt.trace&&!rt.reference)planPace(rt)
  const target=net.run?.target?{...net.run.target,source:'榜单幽灵'}:net.run?(rt.reference??=referenceLap(rt)):rt.trace?{rows:rt.trace,launch:rt.launch,source:'个人幽灵'}:(rt.reference??=referenceLap(rt))
- return {...target,time:traceTime(target.rows),start:launchState(target.rows,target.launch)}
+ return {...target,time:traceTime(target.rows),start:launchState(target.rows,target.launch,rt)}
 }
 function flyingStart(){
  targetLap=challengeTarget();challengeVisible=true
@@ -85,11 +86,11 @@ function loadPB(rt){
 }
 const traceTime=rows=>rows.at(-1)[0]/1000
 function ghostInfo(){
- let rt=routes[routeId],t=rt.trace?traceTime(rt.trace):0
+ let rt=routes[selected],t=rt.trace?traceTime(rt.trace):0
  $('shadowMode').setAttribute('aria-pressed',String(replayOn))
  $('shadowState').textContent=replayOn?'开启':'关闭'
  $('ghostInfo').textContent=(rt.sessionOnly?'本次有效 · ':'')+(t?fmt(t):'完成首圈后生成')
- $('best').textContent=best&&(!t||best<t-.001)?'历史最快　'+fmt(best):''
+ $('best').textContent=rt.best&&(!t||rt.best<t-.001)?'历史最快　'+fmt(rt.best):''
  $('shadowPause').textContent=(challenge?'幽灵显示　':'影子车手　')+(showGhost()?'开启':'关闭')+'  (H)'
 }
 function toggleGhost(){

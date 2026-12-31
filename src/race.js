@@ -112,7 +112,11 @@ function reset(){
  $('notice').textContent='';$('notice').className='race'
  lights.forEach(l=>l.material.color.set(0x461419))
 }
-function startRace(){ camera.clearViewOffset();
+function startRace(){
+ cancelWorld()
+ loadTrack(selected)
+ preview.hidden=true
+ camera.clearViewOffset()
  startAudio();resetWindow();reset()
  if(challenge){
   flyingStart()
@@ -332,6 +336,7 @@ let last=0
 function loop(t){
  const delta=max(0,(t-last)*.001);last=t
  gamepadInput()
+ if(state==='ready'&&selected!==routeId){requestAnimationFrame(loop);return}
  if(!redraw&&state!=='running'&&state!=='count'){requestAnimationFrame(loop);return}
  redraw=false
  if(state==='running')autoScale(delta)
@@ -373,7 +378,7 @@ function clearTrack(){
   m.dispose()
  }
  for(let o of [...geos,...textures])o.dispose()
- envTarget.dispose();reflector.dispose()
+ reflector.dispose()
  scene.clear();lights.length=ranges.length=stripes.length=0
 }
 function loadTrack(id){
@@ -400,23 +405,62 @@ function loadTrack(id){
  scene.add(ghostMesh,...cars.map(c=>c.car),smoke,marks);initCarLights()
  mode=0;scaleIndex=0;resize()
 }
-function choose(id){
- if(id===routeId&&state==='ready')return
+// selected drives the menu immediately. routeId identifies the one live 3D world.
+// Only the final selection needs geometry, reflections, car lights and weather.
+const preview=$('gridPreview'),stills=[...preview.querySelectorAll('img')]
+let worldTimer=0,idleJob=0
+function cancelWorld(){
+ clearTimeout(worldTimer)
+ if(idleJob)cancelIdleCallback(idleJob)
+ worldTimer=idleJob=0
+}
+function queueWorld(){
+ cancelWorld()
+ const id=selected
+ const prepare=()=>{
+  idleJob=0
+  if(state!=='ready'||id!==selected||id===routeId)return
+  loadTrack(id);reset()
+  render(0);redraw=false
+  preview.hidden=true
+ }
+ worldTimer=setTimeout(()=>{
+  if(window.requestIdleCallback&&window.cancelIdleCallback)idleJob=requestIdleCallback(prepare,{timeout:220})
+  else prepare()
+ },weatherMode>1?260:700)
+}
+function browse(id){
+ if(state!=='ready'||id===selected)return
+ choose(id,true)
+}
+function choose(id,quick=false){
+ if(id===selected&&id===routeId&&state==='ready')return
+ cancelWorld()
+ const rt=routes[id]
  selected=id;state='ready';releaseInputs()
  $('flash').style.opacity=0;$('hud').inert=false
  $('menu').hidden=true;$('hud').classList.remove('driving');$('hud').classList.add('choosing')
- loadTrack(id);reset()
+ loadPB(rt)
  $('select').hidden=false
- $('trackTitle').textContent=routes[id].name
- $('trackEn').textContent=canyon?'REDROCK CANYON':sakura?'SAKURA PASS':bay?'SUNSET BAY':'ALPINE CIRCUIT'
- $('distance').textContent=routes[id].km
- selectWeather(weatherMode);syncContact()
- ghostInfo()
+ $('trackTitle').textContent=rt.name
+ $('trackEn').textContent=['SUNSET BAY','ALPINE CIRCUIT','SAKURA PASS','REDROCK CANYON'][id]
+ $('distance').textContent=rt.km
+ syncContact();ghostInfo()
  routes.forEach((_,i)=>$('pick'+i).setAttribute('aria-pressed',String(id===i)))
- routes[id].laps??=bay||canyon?2:3
- laps=challenge?(routes[id].duelLaps||1):routes[id].laps
+ rt.laps??=id===0||id===3?2:3
+ laps=challenge?(rt.duelLaps||1):rt.laps
  syncLaps();syncMode()
- redraw=true;render(0);sound()
+ if(quick&&id!==routeId&&stills[id].naturalWidth){
+  stills.forEach((img,i)=>img.parentElement.hidden=i!==id)
+  preview.hidden=false
+  selectWeather(weatherMode)
+  queueWorld()
+  return
+ }
+ preview.hidden=true
+ loadTrack(id);reset()
+ selectWeather(weatherMode)
+ render(0);redraw=false
 }
 function syncLaps(){
  $('lapCount').textContent=laps
@@ -433,12 +477,14 @@ async function init(){
  initPrefs();bindInputs();resize()
  assets=(await Promise.all(['sky','road','grass','rock','dusk'].map(tex).concat([document.fonts.load('italic 800 24px Race'),document.fonts.load('600 24px Text')]))).slice(0,5)
  buildDial()
+ // Decode only the orientation the browser selected. A missing still falls back to 3D.
+ await Promise.all(stills.map(img=>img.decode?.().catch(()=>{})))
  routes.forEach((rt,i)=>{
   const button=$('pick'+i),map=button.querySelector('canvas').getContext('2d')
   map.scale(1.25,1.25);map.lineWidth=7;map.strokeStyle='white';map.lineJoin='round';map.beginPath()
   for(let j=0;j<rt.N;j+=7)map.lineTo(...rt.coord(rt.sample[j].p))
   map.closePath();map.stroke()
-  button.onclick=()=>{button.blur();choose(i)}
+  button.onclick=()=>{button.blur();browse(i)}
   button.querySelector('small').textContent=rt.km+' KM'
  })
  for(const id of ['raceMode','challengeMode'])$(id).onclick=e=>{e.currentTarget.blur();switchMode(id==='challengeMode')}

@@ -42,7 +42,7 @@ function gamepadInput(){
  if(preferences.open){
   if(pressed(1)||pressed(9))preferences.close()
  }else if(state==='ready'){
-  if(pressed(14)||pressed(15))choose(wrap(selected+(pressed(14)?-1:1),routes.length))
+  if(pressed(14)||pressed(15))browse(wrap(selected+(pressed(14)?-1:1),routes.length))
   if(pressed(3))switchMode(!challenge)
   if(pressed(0)||pressed(9))startRace()
  }else if(state==='paused'||state==='finished'){
@@ -87,8 +87,8 @@ function bindInputs(){
   }
   if(state==='finished'&&net.run&&code==='Enter'){if(!$('restart').disabled)net.back();return}
   if(code==='KeyO'){openPrefs();return}
-  if(state==='ready'&&['KeyA','KeyD','ArrowLeft','ArrowRight'].includes(code)){choose(wrap(selected+(['KeyA','ArrowLeft'].includes(code)?-1:1),routes.length));return}
-  if(state==='ready'&&['Digit1','Digit2','Digit3','Digit4'].includes(code)){choose(Number(code.at(-1))-1);return}
+  if(state==='ready'&&['KeyA','KeyD','ArrowLeft','ArrowRight'].includes(code)){browse(wrap(selected+(['KeyA','ArrowLeft'].includes(code)?-1:1),routes.length));return}
+  if(state==='ready'&&['Digit1','Digit2','Digit3','Digit4'].includes(code)){browse(Number(code.at(-1))-1);return}
   if(state==='ready'&&code==='KeyV'){switchMode(!challenge);return}
   if(state==='ready'&&code==='KeyT'){cycleWeather();return}
   if(['ready','paused','finished'].includes(state)&&hasRivals()&&code==='KeyB'){toggleContact();return}

@@ -147,13 +147,16 @@ async function tex(name){
  let t=await loader.loadAsync($('img-'+name).src)
  t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t
 }
-let sky
+let sky,envSource
 function skybox(t){
  t.mapping=T.EquirectangularReflectionMapping
- const pm=new T.PMREMGenerator(renderer)
- const env=envTarget=pm.fromEquirectangular(t)
- scene.environment=env.texture;scene.environmentIntensity=bay?1.0:.8;scene.environmentRotation.y=bay?2.04:1.72
- pm.dispose()
+ if(t!==envSource){
+  envTarget?.dispose()
+  const pm=new T.PMREMGenerator(renderer)
+  envTarget=pm.fromEquirectangular(t);envSource=t
+  pm.dispose()
+ }
+ scene.environment=envTarget.texture;scene.environmentIntensity=bay?1.0:.8;scene.environmentRotation.y=bay?2.04:1.72
  sky=mesh(scene,new T.SphereGeometry(840,52,28),new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,uniforms:{pan:{value:t},lightDir:{value:sunDir},gold:{value:canyon?2:sakura?-1:bay?1:0}},
   vertexShader:`varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,

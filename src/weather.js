@@ -21,14 +21,14 @@ const icons={
 }
 function selectWeather(index){
  weatherMode=index
- $('timeIcon').innerHTML=icons[['auto',sakura?'moon':'fair','rain','storm','mist'][index]]
- $('weather').textContent=forecast[index]+'  ·  '+['日落','午后','月夜','正午'][routeId]
+ $('timeIcon').innerHTML=icons[['auto',selected===2?'moon':'fair','rain','storm','mist'][index]]
+ $('weather').textContent=forecast[index]+'  ·  '+['日落','午后','月夜','正午'][selected]
  $('weatherMode').setAttribute('aria-label','天气模式，当前'+forecast[index]+'，点击切换')
- updateWeather(0)
- redraw=true
+ if(selected===routeId){updateWeather(0);redraw=true}
 }
 function cycleWeather(){
  selectWeather((weatherMode+1)%forecast.length)
+ if(selected!==routeId)queueWorld()
  try{localStorage.setItem('apexgt-weather',String(weatherMode))}catch{}
 }
 function syncContact(){

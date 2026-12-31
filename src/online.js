@@ -218,7 +218,7 @@ const net=(()=>{
  function open(ladder=false){
   if(!prefs.online||state!=='ready')return
   initIdentity()
-  boardMode=ladder;track=routeId;room=null;results=null
+  boardMode=ladder;track=selected;room=null;results=null
   base={challenge,weatherMode,level:challengeLevel}
   $('netLaps').value=String(laps);$('netWeather').value=String(weatherMode)
   $('roomPin').value=ladder?'':pendingPin
@@ -290,7 +290,7 @@ const net=(()=>{
     if(run)restore()
     track=m.rules.track
     $('netLaps').value=String(m.rules.laps);$('netWeather').value=String(m.rules.weather)
-    if(routeId!==track)choose(track)
+    if(selected!==track||routeId!==track)choose(track)
     drawHall();if(!hall.open)hall.showModal()
    }else if(state==='finished')drawResults()
   }else if(m.type==='go'||m.type==='trial')launch(m)
@@ -306,7 +306,7 @@ const net=(()=>{
  }
  function launch(m){
   hall.close();releaseInputs()
-  if(routeId!==m.rules.track)choose(m.rules.track)
+  if(selected!==m.rules.track||routeId!==m.rules.track)choose(m.rules.track)
   switchMode(!m.grid)
   recent.length=0;run=m;results=null;steps=0;pack=[];lastPaint=-1
   challengeLevel=-1
