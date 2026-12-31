@@ -326,7 +326,7 @@ function render(dt,offset=0){
  if(dt>0||smoke.visible)showTrails(dt)
  playTime+=dt
  const viewS=state==='ready'?displayS:p.drawS
- updateLighting(viewS,p.car.position)
+ updateLighting(viewS,state==='ready'?displayLightAnchor:p.car.position)
  renderWeather(viewS)
  displayGhost(offset);updateGuide();updateCarLights();visibleScenery(viewS)
  renderer.render(scene,camera)
@@ -348,19 +348,26 @@ function loop(t){
  requestAnimationFrame(loop)
 }
 let displayS=0
+const displayLightAnchor=new V()
 function showroom(){
  displayS=canyon?58:sakura?53:bay?67:86
  for(let i=1;i<cars.length;i++)cars[i].car.visible=false
  const portrait=camera.aspect<=1.06
  const anchor=pos(displayS,0,.03)
- place(player.car,displayS,0,.014)
- player.car.rotateY(.31)
+ displayLightAnchor.copy(pos(displayS,0,.014))
  const len=portrait?6.65:6.85
  const angle=bay?.34:.39
  const dir=frame(displayS)
  camera.position.copy(anchor).addScaledVector(dir.f,-len*cos(angle)).addScaledVector(dir.r,-len*sin(angle)).addScaledVector(up,1.37)
  camera.fov=2*Math.atan((portrait?max(3.63,5.35*camera.aspect):max(4.42,1.98*camera.aspect))/len/camera.aspect)*180/PI
  camera.lookAt(anchor.clone().addScaledVector(up,.71))
+ // Keep the canyon's camera-relative pose on every circuit. Undo its flat-road
+ // camera pitch in the local frame, leaving the actual camera and sun untouched.
+ const car=player.car
+ car.quaternion.copy(camera.quaternion)
+ car.rotateX(Math.atan2(1.37-.71,len))
+ car.position.set(0,.014-.03-1.37,-len).applyQuaternion(car.quaternion).add(camera.position)
+ car.rotateY(.39+.31)
  camera.setViewOffset(innerWidth,innerHeight,innerWidth*(portrait?-.035:-.152),innerHeight*(portrait?-.044:.025),innerWidth,innerHeight)
 }
 function clearTrack(){
