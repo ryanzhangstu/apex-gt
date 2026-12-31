@@ -21,8 +21,9 @@ button:focus-visible{outline:2px solid white;outline-offset:4px}
 #view,#hud,#shade,#menu,#loading,#flash{position:absolute;inset:0;width:100%;height:100%}
 #gridPreview,#gridPreview img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #gridPreview{overflow:hidden}
-#gridPreview img{object-fit:cover;object-position:65.2% 47.5%}
-@media(max-aspect-ratio:106/100){#gridPreview img{inset:54.4% auto auto 53.5%;transform:translate(-53.5%,-54.4%);width:max(100vw,min(156.47vw,106.17vh),67.7vh);height:auto}}
+/* Match showroom()'s focal length and lens shift, independent of the still's aspect ratio. */
+#gridPreview img{inset:47.5% auto auto 65.2%;transform:translate(-65.2%,-47.5%);width:max(100vw,min(159.5023vw,356.0606vh),168.3674vh);height:auto}
+@media(max-aspect-ratio:106/100){#gridPreview img{inset:54.4% auto auto 53.5%;transform:translate(-53.5%,-54.4%);width:max(100vw,min(156.4738vw,106.1682vh),61.1112vh)}}
 #shade{background:radial-gradient(ellipse at 50% 47%,transparent 52%,#04162920 77%,#030b1d73 112%),linear-gradient(#00133229,transparent 24%,transparent 67%,#00071154);pointer-events:none}
 #flash{box-shadow:inset 0 0 12vmin #ff391c99;opacity:0;pointer-events:none}
 #hud{pointer-events:none;font-size:clamp(10px,1.03vw,17px)}

@@ -6,17 +6,22 @@ import {gameSource} from '../sources.mjs'
 import fs from 'node:fs'
 import {pathToFileURL} from 'node:url'
 const js=await build({stdin:{contents:gameSource()+`
+const referencePose=new Map()
 window.still=id=>{
  choose(id)
  selectWeather(1)
  render(0)
- // Overscan both axes so tall phones and near-square tablets can crop
- // the very same camera frame without changing apparent car size.
- if(camera.aspect<=1.06){
-  camera.fov=2*Math.atan(5.68/6.65/camera.aspect)*180/PI
-  camera.updateProjectionMatrix()
-  renderer.render(scene,camera)
- }
+ // Check the complete camera-space transform before exporting any other
+ // circuit. This catches even small differences in pitch or foreshortening.
+ const tall=camera.aspect<=1.06
+ const pose=new T.Matrix4().multiplyMatrices(camera.matrixWorldInverse,player.car.matrixWorld).elements
+ if(!referencePose.has(tall))referencePose.set(tall,pose)
+ if(pose.some((v,i)=>Math.abs(v-referencePose.get(tall)[i])>1e-7))throw Error('Selection pose changed on circuit '+id)
+ // Extra margins allow the menu to crop to the live camera even on wide
+ // monitors. Half-widths correspond to the #gridPreview rules in game.html.
+ camera.fov=2*Math.atan((tall?5.68/6.65:7.05/6.85)/camera.aspect)*180/PI
+ camera.updateProjectionMatrix()
+ renderer.render(scene,camera)
  return renderer.domElement.toDataURL('image/webp',.79)
 }`,resolveDir:process.cwd(),loader:'js'},bundle:true,write:false,minify:true,target:'es2020'})
 fs.mkdirSync('build',{recursive:true})
@@ -30,7 +35,7 @@ try{
  await p.goto(pathToFileURL(path).href)
  await p.waitForSelector('#loading',{state:'hidden',timeout:60000})
  for(const id of [3,0,1,2]){
-  for(const [kind,width,height] of [['wide',1664,1560],['tall',1056,1560]]){
+  for(const [kind,width,height] of [['wide',2640,1568],['tall',1056,1728]]){
    await p.setViewportSize({width,height})
    await p.waitForFunction(w=>document.getElementById('view').width===w,width)
    const url=await p.evaluate(i=>window.still(i),id)
