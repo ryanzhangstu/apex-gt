@@ -7,7 +7,7 @@
   "scripts": {
     "build": "node build.mjs && node server/build.mjs",
     "benchmark": "npm run build && node tests/benchmark.mjs",
-    "test": "npm run build && node tests/hub.mjs && node tests/recovery.mjs && node tests/invite.mjs && node tests/race.mjs && node tests/controls.mjs && node tests/bindings.mjs && node tests/optin.mjs && node tests/pages.mjs && node tests/lan.mjs",
+    "test": "npm run build && node tests/hub.mjs && node tests/recovery.mjs && node tests/invite.mjs && node tests/race.mjs && node tests/controls.mjs && node tests/selection.mjs && node tests/bindings.mjs && node tests/optin.mjs && node tests/pages.mjs && node tests/lan.mjs",
     "start": "node server.cjs",
     "release": "npm run build && python3 release.py",
     "test:online": "npm run build && node tests/online.mjs"
