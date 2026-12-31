@@ -6,7 +6,8 @@ const net=(()=>{
  const hall=$('hall'),quit=$('quitRace'),stand=$('netStandings'),panel=$('netResult')
  const offline=location.protocol==='file:'
  const relay=typeof globalThis.APEX_RELAY==='string'?globalThis.APEX_RELAY:''
- let endpoint=offline?'ws://127.0.0.1:8787/race':relay||(location.protocol==='https:'?'wss://':'ws://')+location.host+'/race'
+ const defaultEndpoint=offline?'ws://127.0.0.1:8787/race':relay||(location.protocol==='https:'?'wss://':'ws://')+location.host+'/race'
+ let endpoint=defaultEndpoint
  const localHost=offline||['localhost','127.0.0.1','[::1]'].includes(location.hostname)
  const pages=!offline&&location.hostname.endsWith('.github.io')&&!relay
  let localInvite='',custom='',setup=false,session='',retryTimer,until=0,attempts=0,lastReply=0,lastQR=''
@@ -40,14 +41,21 @@ const net=(()=>{
   return base&&room?base+'#room='+room.code:''
  }
  const clientKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
- let key=clientKey(),name=''
- try{
-  const prior=localStorage.getItem('apexgt-driver')
-  if(/^[a-f0-9]{32}$/.test(prior))key=prior
-  else localStorage.setItem('apexgt-driver',key)
-  name=localStorage.getItem('apexgt-alias')||''
- }catch{}
- const localKey=key,serverKeys=new Map()
+ let key='',localKey='',pendingPin=''
+ const serverKeys=new Map()
+ function initIdentity(){
+  if(localKey)return
+  let name=''
+  key=clientKey()
+  try{
+   const prior=localStorage.getItem('apexgt-driver')
+   if(/^[a-f0-9]{32}$/.test(prior))key=prior
+   else localStorage.setItem('apexgt-driver',key)
+   name=localStorage.getItem('apexgt-alias')||''
+  }catch{}
+  localKey=key
+  $('alias').value=name||'车手'+key.slice(-4).toUpperCase()
+ }
  let socket,pingTimer,me,room,run,connected=false,boardMode=false,track=0,skew=0,rtt=Infinity,base,results,pack=[],steps=0,lastPaint=0
  const send=obj=>{if(socket?.readyState===1)socket.send(JSON.stringify(obj))}
  const node=(tag,value,cls='')=>{const el=document.createElement(tag);el.textContent=value;el.className=cls;return el}
@@ -119,6 +127,7 @@ const net=(()=>{
   pingTimer=setInterval(ping,2000)
  }
  function connect(){
+  if(!prefs.online)return
   disconnect();enable();$('retry').hidden=true;status('正在连接赛道服务…')
   setup=pages&&!custom
   drawHall()
@@ -130,6 +139,7 @@ const net=(()=>{
   dial(false)
  }
  function dial(resuming){
+  if(!prefs.online)return
   if(resuming&&performance.now()>=until)return retrySeat()
   const unavailable=localHost?'本机联机服务未连接。请先运行“启动联机”，朋友须打开房主的局域网网址。':'无法连接联机服务。请确认房主已启动服务，并打开房主分享的最新地址。'
   async function diagnose(ws){
@@ -205,12 +215,14 @@ const net=(()=>{
   trackInfo()
   if(room)drawRoom()
  }
- function open(ladder=false,pin=''){
-  if(state!=='ready')return
+ function open(ladder=false){
+  if(!prefs.online||state!=='ready')return
+  initIdentity()
   boardMode=ladder;track=routeId;room=null;results=null
   base={challenge,weatherMode,level:challengeLevel}
   $('netLaps').value=String(laps);$('netWeather').value=String(weatherMode)
-  $('roomPin').value=pin
+  $('roomPin').value=ladder?'':pendingPin
+  if(!ladder)pendingPin=''
   $('boardRows').replaceChildren()
   drawHall();hall.showModal();connect()
  }
@@ -240,7 +252,7 @@ const net=(()=>{
   $('raceBtn').disabled=n<2||n!==players.length
   $('readyBtn').disabled=!connected
   $('readyBtn').textContent=self?.ready?'取消准备':'准备'
-  status(players.length<2?(link?'请分享完整邀请链接，朋友打开后点「加入」。':'朋友先打开启动窗口里的局域网网址，再输入房间码。'):n!==players.length?'等待所有车手准备':host?'全员就绪，可以发车。':'等待房主发车')
+  status(players.length<2?(link?'朋友需先在驾驶设置中开启联机，再进多人竞速。':'朋友先打开启动窗口里的局域网网址，再输入房间码。'):n!==players.length?'等待所有车手准备':host?'全员就绪，可以发车。':'等待房主发车')
  }
  function drawBoard(rows){
   const list=$('boardRows')
@@ -409,14 +421,20 @@ const net=(()=>{
   else{restore();hall.showModal();drawHall();refresh()}
  }
  function confirmQuit(){releaseInputs();if(!quit.open)quit.showModal()}
+ function disable(){
+  if(hall.open||run)close()
+  else disconnect()
+  custom='';endpoint=defaultEndpoint;key=localKey
+  $('relayURL').value=''
+ }
  function init(){
-  $('alias').value=name||'车手'+key.slice(-4).toUpperCase()
   forecast.forEach((f,i)=>$('netWeather').add(new Option(f,i)))
   $('onlineMode').onclick=()=>open()
   $('ladderMode').onclick=()=>open(true)
   $('closeHall').onclick=close;hall.oncancel=e=>{e.preventDefault();close()}
   $('retry').onclick=connect
   $('useRelay').onclick=()=>{
+   if(!prefs.online)return
    const target=relayFrom($('relayURL').value)
    if(!target)return status('请填写 HTTPS 根地址或以 /race 结尾的 WSS 地址。')
    custom=endpoint=target
@@ -474,7 +492,10 @@ const net=(()=>{
   $('refreshBoard').onclick=refresh
   $('exitOnline').onclick=close;$('stayOnline').onclick=()=>quit.close()
   const invite=location.hash.match(/^#room=([A-Z0-9]{6})$/i)
-  if(invite)open(false,invite[1].toUpperCase())
+  if(invite){
+   pendingPin=invite[1].toUpperCase()
+   if(prefs.online)open()
+  }
  }
- return {init,get run(){return run},get modal(){return hall.open||quit.open},advanceOnline,syncCars,confirmQuit,record,finish,back,close}
+ return {init,disable,get run(){return run},get modal(){return hall.open||quit.open},advanceOnline,syncCars,confirmQuit,record,finish,back,close}
 })()

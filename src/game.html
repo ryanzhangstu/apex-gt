@@ -201,6 +201,7 @@ h1{font-size:2em;letter-spacing:.06em;margin:.55em 0 .3em}
 
 #raceTypes{display:flex;padding:.28em;gap:.24em;transform:skew(-7deg);background:#06111fc7;border:1px solid #c6e5fa42;border-radius:.49em}
 #raceTypes button{display:flex;align-items:center;gap:.58em;padding:.68em 1.38em;color:#d5e4ed;font-size:1.13em;letter-spacing:.075em;white-space:nowrap;border-radius:.29em}
+#raceTypes button[hidden]{display:none}
 #raceTypes svg{height:1.3em;width:1.3em}
 #raceTypes button:hover{background:#e2f5ff22;color:white}
 #raceTypes button[aria-pressed=true]{background:var(--lime);color:#101923}
@@ -248,6 +249,15 @@ h1{font-size:2em;letter-spacing:.06em;margin:.55em 0 .3em}
 #volume{width:100%;max-width:12.1em;accent-color:var(--lime);margin-left:auto;height:1.7em;cursor:pointer;font-size:inherit}
 #loudness{width:2.4em;text-align:right;font:600 1.19em Text}
 #donePrefs{width:100%;margin-top:1.6em;font-size:1em}
+#onlineToggle{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;gap:.6em;grid-column:1/-1;margin-top:1.2em;border-top:1px solid #b7d7f02a;padding:1.2em 0 0;letter-spacing:.05em}
+#onlineToggle small{display:block;color:#b6c6d3;font-size:.86em;font-weight:500;margin-top:.36em;letter-spacing:0}
+#onlineToggle span[aria-hidden]{display:flex;align-items:center;gap:.72em;color:#b6c6d3;font-size:.94em;white-space:nowrap}
+#onlineToggle i{display:block;border-radius:2em;background:#45596a;padding:.25em;width:3.23em;transition:background .16s}
+#onlineToggle i::before{content:"";display:block;width:1.24em;height:1.24em;border-radius:50%;background:#edf4fb;transition:transform .16s}
+#onlineToggle[aria-checked=true] span[aria-hidden]{color:var(--lime)}
+#onlineToggle[aria-checked=true] i{background:var(--lime)}
+#onlineToggle[aria-checked=true] i::before{background:#132332;transform:translateX(1.49em)}
+#onlineToggle:hover b{color:var(--lime)}
 #prefsHelp{font-size:.82em;color:#a9becf;line-height:1.68;margin-top:1.3em;border-top:1px solid #b7d7f02a;padding-top:1em}
 #prefsHelp b{color:#fff}
 #menu{touch-action:pan-y}
@@ -271,6 +281,7 @@ body{touch-action:manipulation}
  #prefList{display:grid;grid-template-columns:1fr 1fr;column-gap:2em;align-items:start}
  #preferences p{margin-bottom:1.1em}
  #donePrefs{width:13em;height:2.8em;margin:0 0 0 auto}
+ #onlineToggle{margin:0 0 .6em;padding-top:.65em}
  #prefsHelp{display:none}
  #volume{width:48%}
  #preferences [data-pref] button{min-width:3.3em;padding:.62em .67em}
@@ -406,8 +417,8 @@ body{touch-action:manipulation}
  <div class="mast"><div class="wordmark race"><i></i><i></i><i></i>APEX <b>GT</b></div><div id="raceTypes" role="group" aria-label="比赛模式">
    <button id="raceMode" aria-pressed="true" title="切换模式 (V)"><svg viewBox="0 0 24 24"><path d="M4 22V3m0 1c6-4 10 4 16 0v11c-6 4-10-4-16 0M4 9c6-4 10 4 16 0M10 4v10m5-9v10"/></svg>常规比赛</button>
    <button id="challengeMode" aria-pressed="false" title="与幽灵同速起跑 (V)"><svg viewBox="0 0 24 24"><path d="M3 21v-9a9 9 0 0 1 18 0v9l-4.5-3-4.5 3-4.5-3Z"/><path d="M9 10v2m6-2v2" stroke-width="2.8"/></svg>幽灵挑战</button>
-   <button id="onlineMode"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1M16 5a4 4 0 0 1 0 7m2 2q5 2 4 7"/></svg>多人竞速</button>
-   <button id="ladderMode"><svg viewBox="0 0 24 24"><path d="M6 4h12v5a6 6 0 0 1-12 0ZM6 6H2q0 6 5 6m11-6h4q0 6-5 6M12 15v5m-5 1h10"/></svg>巅峰圈速榜</button>
+   <button id="onlineMode" hidden disabled><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1M16 5a4 4 0 0 1 0 7m2 2q5 2 4 7"/></svg>多人竞速</button>
+   <button id="ladderMode" hidden disabled><svg viewBox="0 0 24 24"><path d="M6 4h12v5a6 6 0 0 1-12 0ZM6 6H2q0 6 5 6m11-6h4q0 6-5 6M12 15v5m-5 1h10"/></svg>巅峰圈速榜</button>
   </div></div>
  <div class="intro">
   <div class="eyebrow"><span></span><div id="trackEn"></div></div>
@@ -472,6 +483,10 @@ body{touch-action:manipulation}
   <div><div class="prefRow"><span>过弯辅助</span><div role="group" aria-label="过弯辅助" data-pref="guide"><button value="off">关闭</button><button value="corner">提示</button><button value="line">引导线</button></div></div><p id="guideHint"></p></div>
   <div><div class="prefRow"><span>镜头动态</span><div role="group" aria-label="镜头动态" data-pref="camera"><button value="dynamic">跟随</button><button value="steady">稳定</button></div></div><p id="cameraHint"></p></div>
   <div class="prefRow"><label for="volume">音效音量</label><input type="range" id="volume" min="0" max="100" step="1"><output id="loudness" for="volume"></output></div>
+  <button id="onlineToggle" role="switch" aria-checked="false" aria-labelledby="onlineLabel" aria-describedby="onlineDescription">
+   <span><b id="onlineLabel">联机功能</b><small id="onlineDescription">显示多人竞速和巅峰圈速榜</small></span>
+   <span aria-hidden="true"><span id="onlineState">关闭</span><i></i></span>
+  </button>
  </div>
  <div id="prefsHelp"><b>手柄</b>　左摇杆转向，RT 油门，LT 刹车，X 手刹</div>
  <button id="donePrefs" class="primary"><span>完成</span></button>

@@ -2,13 +2,14 @@
 // Preferences are intentionally independent of race records and ghosts.
 const optionKey='apexgt-preferences-v1'
 const choices={quality:['auto','fast','high'],guide:['off','corner','line'],camera:['dynamic','steady']}
-const prefs={quality:'auto',guide:'corner',camera:matchMedia('(prefers-reduced-motion: reduce)').matches?'steady':'dynamic',volume:85,mute:false}
+const prefs={quality:'auto',guide:'corner',camera:matchMedia('(prefers-reduced-motion: reduce)').matches?'steady':'dynamic',volume:85,mute:false,online:false}
 try{
  const saved=JSON.parse(localStorage.getItem(optionKey))
  if(saved){
   for(const key in choices)if(choices[key].includes(saved[key]))prefs[key]=saved[key]
   if(Number.isFinite(saved.volume))prefs.volume=clamp(Math.round(saved.volume),0,100)
   prefs.mute=saved.mute===true
+  prefs.online=saved.online===true
  }
 }catch{}
 function savePrefs(){
@@ -79,8 +80,20 @@ function openPrefs(){
  releaseInputs()
  syncPrefs();preferences.showModal()
 }
+function syncOnlineMode(){
+ $('onlineToggle').setAttribute('aria-checked',String(prefs.online))
+ $('onlineState').textContent=prefs.online?'开启':'关闭'
+ for(const id of ['onlineMode','ladderMode']){
+  $(id).hidden=$(id).disabled=!prefs.online
+ }
+}
 function initPrefs(){
- syncPrefs()
+ syncPrefs();syncOnlineMode()
+ $('onlineToggle').onclick=()=>{
+  prefs.online=!prefs.online
+  if(!prefs.online)net.disable()
+  syncOnlineMode();savePrefs()
+ }
  for(const id of ['settings','settingsPause'])$(id).onclick=openPrefs
  $('donePrefs').onclick=$('closePrefs').onclick=()=>preferences.close()
  preferences.onclose=()=>{redraw=true;resetWindow();document.activeElement.blur()}
