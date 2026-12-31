@@ -48,6 +48,8 @@ Your browser saves personal records and ghosts locally. Switching browsers, clea
 
 ## Circuits
 
+Press **1–4** to jump to a circuit or use **← / →** to browse. The menu shows a preview as you switch. Once you stop, the game builds the selected 3D scene with your weather settings. You can start immediately to load that circuit directly.
+
 | Circuit | Length | Default laps | Highlights |
 | --- | ---: | ---: | --- |
 | 01 · Sunset Bay (落日海湾) | 6.19 km | 2 | A cable-stayed bridge, marina, illuminated tunnel and Ferris wheel |
