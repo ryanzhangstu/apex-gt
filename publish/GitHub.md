@@ -16,7 +16,7 @@ To host rooms across networks, run a single instance of `node server.cjs` or use
 
 [render.yaml](../render.yaml) is an optional single-instance Docker blueprint. No service is provisioned by this repository. If you later choose to deploy it, review the [blueprint](https://render.com/docs/blueprint-spec) and [free instance limits](https://render.com/docs/free) first. The sample uses ephemeral storage. Scores can disappear on restart or redeploy.
 
-Open the deployed HTTPS host and verify that `/health` returns `OK`. On the Pages site, use **多人竞速** to enter that HTTPS address and test with a friend before configuring a default. Only connect to servers you trust.
+Open the deployed HTTPS host and verify that `/health` returns `OK`. On the Pages site, enable **驾驶设置 → 驾驶偏好 → 联机功能**, then use **多人竞速** to enter that HTTPS address and test with a friend before configuring a default. Only connect to servers you trust.
 
 To set a default, set `APEX_RELAY` in [server-url.js](../server-url.js) to the public WebSocket URL, for example `wss://example.org/race`. Never include secrets. Rooms live in memory. Verify a two-player start and confirm that leaderboard results survive a restart.
 
@@ -46,7 +46,7 @@ To set a default, set `APEX_RELAY` in [server-url.js](../server-url.js) to the p
 
 仓库中的 [render.yaml](../render.yaml) 只提供单实例 Docker 配置，尚未开通服务。若日后自行部署，请先确认部署计划和费用。示例没有持久磁盘，服务重启或重新部署可能清空榜单。房间和短时重连信息仅在当前进程中有效。
 
-部署后，先检查服务地址下的 `/health` 是否返回 `OK`。打开 GitHub Pages 的「多人竞速」，手动填写该服务的 HTTPS 地址，确认能扫码、加入、发车。仅在需要给所有访客指定默认服务时再编辑 `server-url.js`。
+部署后，先检查服务地址下的 `/health` 是否返回 `OK`。在 GitHub Pages 游戏的「驾驶设置 → 驾驶偏好」打开「联机功能」，再进入「多人竞速」，手动填写该服务的 HTTPS 地址，确认能扫码、加入、发车。仅在需要给所有访客指定默认服务时再编辑 `server-url.js`。
 
 ## 维护
 

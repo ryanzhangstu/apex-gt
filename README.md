@@ -8,7 +8,7 @@ Race seven rivals through a storm at Sunset Bay or chase your own ghost around t
 
 [![Play APEX GT — a red coupe at Redrock Canyon](docs/images/preview.png)](https://ryanzhangstu.github.io/apex-gt/)
 
-> **The public website supports solo races and personal ghosts.** To race friends or challenge leaderboard ghosts, [start a room server](#host-a-race). The game menus are in Chinese. The labels below match the buttons in the game.
+> **The game starts in solo mode.** Race AI drivers or challenge your personal ghost. To show multiplayer and the shared leaderboard, press **O** and switch on **联机功能** under [驾驶设置 → 驾驶偏好](docs/images/settings.png). This browser remembers the switch for this site. Online races require a [room server](#host-a-race).
 
 ## Your first lap
 
@@ -63,7 +63,7 @@ For a LAN race, only the host needs [Node.js 22 or later](https://nodejs.org/). 
 
 1. [Download and extract the project](https://github.com/ryanzhangstu/apex-gt/archive/refs/heads/main.zip). Run `node server.cjs` from the project folder, or open `启动联机.command` on macOS or `启动联机.bat` on Windows.
 2. Open [the host page](http://127.0.0.1:8787/). Friends should open the LAN address printed in the terminal on their devices. Keep the terminal open.
-3. Select **Multiplayer** (多人竞速), choose a circuit, weather and lap count, then **Create room** (创建房间). Share the invitation link or QR code. It fills the six-character code automatically. Friends choose a different nickname and select **Join** (加入).
+3. On each device, open **驾驶设置** and enable **联机功能**. Select **Multiplayer** (多人竞速), choose a circuit, weather and lap count, then **Create room** (创建房间). Share the invitation link or QR code. If online play is off, the invitation waits until the player enables it and opens **多人竞速**. The six-character code fills in automatically. Friends choose a different nickname and select **Join** (加入).
 4. When everyone is **Ready** (准备), the host selects **Start** (发车). Pressing Esc during the race opens an exit prompt while the clock keeps running.
 
 **If the room won’t open**, ask a friend to open the host’s LAN address with `/health` appended. If it never shows `OK`, check that both devices can reach each other. Some guest networks isolate devices. Use a trusted network that allows peer connections, or a shared server.
