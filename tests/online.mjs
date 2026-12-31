@@ -27,6 +27,7 @@ try{
   })
   await p.goto('http://127.0.0.1:18787/')
   await p.waitForSelector('#loading',{state:'hidden',timeout:40000})
+  await p.click('#settings');await p.click('#onlineToggle');await p.click('#donePrefs')
   await p.click('#onlineMode')
   await p.waitForSelector('#netLight.live')
   await p.fill('#alias',name)

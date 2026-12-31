@@ -21,7 +21,8 @@ try{
    if(m.type==='create')reply({type:'room',phase:'lobby',code:'ABC234',host:'p',players:[{id:'p',name:'青岚',ready:false}],rules:{track:m.track,weather:m.weather,laps:m.laps}})
   })
  })
- await p.goto(pages);await p.click('#onlineMode');await p.waitForSelector('#netSetup')
+ await p.goto(pages);await p.click('#settings');await p.click('#onlineToggle');await p.click('#donePrefs')
+  await p.click('#onlineMode');await p.waitForSelector('#netSetup')
  const select=async url=>{await p.fill('#relayURL',url);await p.click('#useRelay')}
  await p.screenshot({path:'build/pages-new.png'})
  await p.setViewportSize({width:390,height:844});await p.screenshot({path:'build/pages-mobile.png'})
