@@ -21,8 +21,9 @@ function followCar(p,dt){
  rig.pitch=smooth(rig.pitch,steady?0:p.pitch,10)
  rig.speed=smooth(rig.speed,steady?.48:speed,5)
  rig.mode=mode;rig.motion=prefs.camera
- const dist=hood?-.34:(mode===0?6.92:8.65)+rig.speed*.22+rig.pitch*3.2
- const height=hood?1.4:(mode===0?2.28:4.3)-rig.speed*.13
+ const heavy=trucking()
+ const dist=heavy?(hood?-3.87:(mode===0?11.7:14.1)+rig.speed*.45):hood?-.34:(mode===0?6.92:8.65)+rig.speed*.22+rig.pitch*3.2
+ const height=heavy?(hood?3.18:mode===0?5.65:8.6):hood?1.4:(mode===0?2.28:4.3)-rig.speed*.13
  const shake=steady?0:effect*sin(clock*78)*.098
  camera.position.copy(p.car.position).addScaledVector(a.f,-dist).addScaledVector(up,height).addScaledVector(a.r,rig.side+shake)
  // Keep the chase camera inside the barriers when riding the outside curb.
@@ -32,7 +33,7 @@ function followCar(p,dt){
   camera.position.addScaledVector(rear.r,clamp(offset,-7.35,7.35)-offset)
  }
  const look=rig.look.copy(a.f).addScaledVector(a.r,rig.turn).addScaledVector(up,rig.slope)
- look.multiplyScalar(hood?22:10).add(p.car.position).addScaledVector(up,hood?.35:mode===1?.1:.19)
+ look.multiplyScalar(hood?22:10).add(p.car.position).addScaledVector(up,heavy?(hood?-.87:mode===1?.52:.98):hood?.35:mode===1?.1:.19)
  const fov=(hood?68:54)+rig.speed*10.44+max(0,1.47-camera.aspect)*36
  if(abs(camera.fov-fov)>.002){camera.fov=fov;camera.updateProjectionMatrix()}
  camera.lookAt(look);camera.rotateZ(rig.roll)

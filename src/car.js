@@ -255,13 +255,13 @@ function trailEffects(dt,p){
  trailTimer=.035
  for(const c of cars){
   const own=c===p,dirty=abs(c.x)>7.7
-  if(!c.car.visible||(!own&&abs(gapToPlayer(c))>58)||c.v<=7||roadWet(c.s)>.42||
+  if(c.flight||!c.car.visible||(!own&&abs(gapToPlayer(c))>58)||c.v<=7||roadWet(c.s)>.42||
     (own?c.skid<=.25&&!dirty&&abs(c.slide)<=12:c.skid<.44)){
    c.tracks=null;continue
   }
   if(!c.tracks)c.tracks=[]
   for(let i=0;i<2;i++){
-   const w=c.wheels[i*2+1],point=c.car.localToWorld(new V(w.position.x,.029,w.position.z))
+   const w=own&&trucking()?hauler.wheels[i*3+2]:c.wheels[i*2+1],point=c.car.localToWorld(new V(w.position.x,.029,w.position.z))
    const part=dust[dustCursor];dustCursor=(dustCursor+1)%dust.length
    part.position.copy(point);part.life=own?.68:.24+.22*c.skid
    part.color.set(dirty?0xb59763:0xdfe4ea);part.angle=rnd()*TAU

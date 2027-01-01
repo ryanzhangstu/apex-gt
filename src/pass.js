@@ -253,18 +253,19 @@ function initCarLights(){
 const tailPose=new T.Object3D()
 function updateCarLights(){
  const c=player,show=state==='ready',s=show?displayS:c.drawS
- headbeam.position.copy(pos(s+1.85,show?0:c.drawX,1.04))
+ headbeam.position.copy(pos(s+(trucking()?3.86:1.85),show?0:c.drawX,1.04))
  headbeam.target.position.copy(pos(s+14,show?0:c.drawX-c.yaw*7,-.06))
  const tunnel=bay&&wrap(s,lengthM)>2150&&wrap(s,lengthM)<2680
  headbeam.intensity=sakura?227:tunnel?124:wx.cloud*165
  tailGlows.count=0
  for(const car of cars){
-  if(!car.car.visible||(!sakura&&!bay&&!car.braking&&wx.wet<=.04)||abs(gapToPlayer(car))>120)continue
+  if(car.flight||!car.car.visible||(!sakura&&!bay&&!car.braking&&wx.wet<=.04)||abs(gapToPlayer(car))>120)continue
   const a=show?displayS:car.drawS
   const opacity=(car.visibility??1)*((sakura?.36:bay?.112:.025)+.21*roadWet(a))*(car.braking?2.3:1)
   for(const side of [-1,1]){
-   const lane=(show?.90:car.drawX-2.7*car.yaw)+side*.72
-   place(tailPose,a-2.88,lane,.087)
+   const heavy=car===player&&trucking()
+   const lane=(show?.90:car.drawX-(heavy?3.9:2.7)*car.yaw)+side*(heavy?1:.72)
+   place(tailPose,a-(heavy?4.16:2.88),lane,.087)
    tailPose.updateMatrix()
    const i=tailGlows.count++
    tailGlows.setMatrixAt(i,tailPose.matrix)
