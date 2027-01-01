@@ -59,7 +59,7 @@ function results(){
   stats+=resultStat(targetLap.source,fmt(target.total/1000),'logged')
   stats+=resultStat(diff<0?'领先幽灵':diff===0?'与幽灵持平':'落后幽灵',(abs(diff)/1000).toFixed(3)+' s',diff<=0?'gain':'loss')
  }else{
-  stats+=resultStat('总用时',fmt(clock))+resultStat('个人纪录',fmt(best),'logged')
+  stats+=resultStat('总用时',fmt(clock))+(haul.exhibition?resultStat('击飞次数',String(haul.hits),'logged'):resultStat('个人纪录',fmt(best),'logged'))
  }
  summary.innerHTML=stats
  const fastest=[0,1,2].map(i=>min(...stint.laps.map(l=>l.times[i])))

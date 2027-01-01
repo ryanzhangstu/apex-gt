@@ -128,7 +128,7 @@ export function surfaceWet(wx,id,s){
  const at=wrap(s,routes[id].lengthM)
  return wx.wet*(id===0?1-clamp(min(at-2170,2670-at)/28)*.92:1)
 }
-export function stepCar(rt,p,dt,steer,throttle,brake,hand,traction){
+export function stepCar(rt,p,dt,steer,throttle,brake,hand,traction,boost=null){
  let hit=false
  const k=curveAt(rt,p.s+2.6),dirt=abs(p.x)>7.6,speed=clamp(p.v/72)
  // Distinguish tap, sustained input, recenter and countersteer.
@@ -140,7 +140,10 @@ export function stepCar(rt,p,dt,steer,throttle,brake,hand,traction){
  const load=p.v*p.v*abs(k)/traction
  p.skid=ease(p.skid,hand&&p.v>9?1:clamp((load-35)/38,0,.46),hand?9:5,dt)
  const accel=mix(-3.1,(14.7-.086*p.v)*traction,p.throttle)-p.brake*24*traction-.00129*p.v*p.v-(hand?10:0)-(dirt?min(30,p.v*.76):0)-abs(p.steer)*1.15-min(18,max(0,load-47)*.58)
- p.v=clamp(p.v+accel*dt,0,77)
+ // Single-player exhibition boost. Server races use the default zero thrust.
+ const limit=boost===null?77:boost>0?100:max(77,p.v)
+ const thrust=boost&&!brake&&!hand?27*boost*throttle:0
+ p.v=clamp(p.v+(accel+thrust)*dt,0,limit)
  const inward=Math.sign(k)*p.steer
  const grip=28+max(0,inward)*2.4+2.4*p.brake
  const understeer=min(25,max(0,load-grip)*.65)

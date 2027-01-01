@@ -3,7 +3,9 @@ function racingLine(s,v){return lineAt(routes[routeId],s,v)}
 function rivals(dt){
  const plans=routes[routeId].plans[raceLevel()]
  for(let i=1;i<cars.length;i++){
-  const a=cars[i],plan=plans[i-1],q=wrap(a.s*N/lengthM,N),idx=Math.floor(q)
+  const a=cars[i]
+  if(trucking()&&flyRival(a,dt))continue
+  const plan=plans[i-1],q=wrap(a.s*N/lengthM,N),idx=Math.floor(q)
   let limit=mix(plan.pace[idx],plan.pace[(idx+1)%N],q-idx)
   const traction=roadGrip(a.s)
   limit*=Math.sqrt(traction)
@@ -13,7 +15,7 @@ function rivals(dt){
   // Commit to a passing side, leaving room for a car that is alongside.
   let next=null,closest=36
   for(const b of cars){
-   if(b===a||b===player&&!interacting(a))continue
+   if(b===a||b.flight||b===player&&!interacting(a))continue
    const gap=wrap(b.s-a.s+lengthM/2,lengthM)-lengthM/2
    if(gap>0&&gap<closest&&abs(a.x-b.x)<3.45){next=b;closest=gap}
    if(abs(gap)<5.3&&abs(a.x-b.x)<2.62)ideal+=Math.sign(a.x-b.x)*1.65
@@ -56,5 +58,6 @@ function drivePlayer(p,dt){
  const throttle=held('KeyW','ArrowUp')?1:pad.throttle,brake=held('KeyS','ArrowDown')?1:pad.brake,hand=held('Space')||pad.hand
  const steer=(+held('KeyD','ArrowRight')-held('KeyA','ArrowLeft'))||pad.steer
  if(net.run)net.record(steer,throttle,brake,hand)
- if(stepCar(routes[routeId],p,dt,steer,throttle,brake,hand,wx.grip))effect=.76
+ if(trucking())spool(dt,throttle,brake>.04||hand)
+ if(stepCar(routes[routeId],p,dt,steer,throttle,brake,hand,wx.grip,trucking()?haul.boost:null))effect=.76
 }

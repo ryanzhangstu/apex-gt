@@ -105,7 +105,7 @@ function hud(offset=0){
 }
 function reset(){
  playTime=remainder=0;rig.mode=-1;clearGhost();resetStint();passing.clear()
- resetTrails()
+ resetTrails();resetHaul()
  cars.forEach((c,i)=>Object.assign(c,{tracks:null,s:i*5.15,x:i%2?3.25:gridX,v:0,slide:0,steer:0,braking:false,skid:0,throttle:0,brake:0,yaw:0,roll:0,pitch:0,hit:0,commit:0,goal:0,pass:0}))
  lap=1;clock=personal=effect=0;updateWeather(0);rank=8;count=3;goTime=lapTime=0
  $('record').textContent=best?'最佳圈速  '+fmt(best):''
@@ -117,11 +117,12 @@ function startRace(){
  loadTrack(selected)
  preview.hidden=true
  camera.clearViewOffset()
- startAudio();resetWindow();reset()
+ startAudio();resetWindow();reset();syncHaul()
  if(challenge){
   flyingStart()
   $('record').textContent=(net.run?.target?.name||targetLap.source)+'  '+fmt(targetLap.time)
  }
+ if(haul.exhibition)$('record').textContent='娱乐赛 · 不计纪录'
  $('hud').inert=false;$('select').hidden=true;$('hud').classList.remove('choosing');state='count';hud();$('menu').hidden=true
  $('hud').classList.add('driving');$('notice').textContent='3'
 }
@@ -136,7 +137,7 @@ function showMenu(finished){
  $('summary').hidden=!finished
  $('menu').querySelector('.panel').scrollTop=0
  $('restart').textContent=finished?(challenge?'再挑战一次':'再赛一场'):'重新比赛'
- $('sessionName').textContent=routes[routeId].name+'  /  '+laps+' 圈'
+ $('sessionName').textContent=(haul.exhibition?'大运娱乐赛　':'')+routes[routeId].name+'  /  '+laps+' 圈'
  if(finished){results();if(net.run)net.finish()}
  else $('result').textContent=routes[routeId].name+'　/　'+routes[routeId].km+' KM　/　'+laps+' 圈'
 }
@@ -165,6 +166,11 @@ function startAudio(){
    rainGain=audio.createGain();rainGain.gain.value=0;n.connect(rainFilter);rainFilter.connect(rainGain);rainGain.connect(master)
    const rumble=audio.createBiquadFilter();rumble.type='lowpass';rumble.frequency.value=112
    thunderGain=audio.createGain();thunderGain.gain.value=0;n.connect(rumble);rumble.connect(thunderGain);thunderGain.connect(master)
+   const exhaust=audio.createBiquadFilter();exhaust.type='bandpass';exhaust.frequency.value=750;exhaust.Q.value=.8
+   haul.roar=audio.createGain();haul.crash=audio.createGain()
+   haul.roar.gain.value=haul.crash.gain.value=0
+   n.connect(exhaust);exhaust.connect(haul.roar);haul.roar.connect(master)
+   rumble.connect(haul.crash);haul.crash.connect(master)
    const squeal=audio.createBiquadFilter();squeal.type='bandpass';squeal.frequency.value=1520;squeal.Q.value=4.6
    tires=audio.createGain();tires.gain.value=0;n.connect(squeal);squeal.connect(tires);tires.connect(master)
   }
@@ -177,11 +183,12 @@ function beep(f,t){
  g.gain.setValueAtTime(.09*prefs.volume/100,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+t);o.start();o.stop(audio.currentTime+t)
 }
 function sound(){
- if(!audio)return
+ if(!audio||!tires)return
  let t=audio.currentTime,live=!prefs.mute&&(state==='running'||state==='count')
  if(gear>prevGear)revCut=t+.093
  prevGear=gear
  const cut=t<revCut?.45:1
+ haul.roar?.gain.setTargetAtTime(haul.door*.09+haul.boost*.77,t,.07)
  filter.frequency.setTargetAtTime(470+rpm*800+player.throttle*520,t,.055)
  tires.gain.setTargetAtTime(player.skid*.93+max(0,abs(player.slide)-10)*.027,t,.04)
  master.gain.setTargetAtTime(live?prefs.volume*.01*cut*(.136+.119*player.throttle):0,t,.04)
@@ -217,6 +224,11 @@ function drive(dt){
 function resolveContacts(){
  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
   let a=cars[i],b=cars[j],ds=wrap(b.s-a.s+lengthM/2,lengthM)-lengthM/2,dx=b.x-a.x
+  if(a.flight||b.flight)continue
+  if(!i&&trucking()){
+   if(abs(ds)<6.04&&abs(dx)<2.56&&a.v>1.5)loft(b,abs(dx)>.2?Math.sign(dx):a.x>0?-1:1)
+   continue
+  }
   if(!i&&!interacting(b))continue
   if(abs(ds)>=4.55||abs(dx)>=2.14)continue
   if(4.55-abs(ds)<(2.14-abs(dx))*1.45){
@@ -309,6 +321,11 @@ function render(dt,offset=0){
   }
   place(c.car,c.drawS,c.drawX)
   c.car.rotateY(c.yaw)
+  if(c!==player){
+   c.contactPatch??=c.car.children.find(o=>o.material===contact)
+   if(c.contactPatch)c.contactPatch.visible=!c.flight
+   if(c.flight)flightPose(c)
+  }
   const chassis=nearby?c.body:c.far
   chassis.rotation.z=c.roll
   chassis.rotation.x=c.pitch
@@ -319,6 +336,7 @@ function render(dt,offset=0){
   c.wheels[0].rotation.y=c.wheels[2].rotation.y=steer
   for(let w of c.wheels)w.rotation.x=state==='ready'?0:w.rotation.x-dt*c.v/.36
  }
+ drawHauler(dt)
  if(dt>0)trailEffects(dt,player)
  const p=player
  if(state==='ready')showroom()
@@ -355,19 +373,21 @@ function showroom(){
  const portrait=camera.aspect<=1.06
  const anchor=pos(displayS,0,.03)
  displayLightAnchor.copy(pos(displayS,0,.014))
- const len=portrait?6.65:6.85
+ const heavy=trucking(),size=heavy?1.93:1
+ const len=(portrait?6.65:6.85)*size
+ const height=heavy?3.38:1.37,aim=heavy?1.75:.71
  const angle=bay?.34:.39
  const dir=frame(displayS)
- camera.position.copy(anchor).addScaledVector(dir.f,-len*cos(angle)).addScaledVector(dir.r,-len*sin(angle)).addScaledVector(up,1.37)
- camera.fov=2*Math.atan((portrait?max(3.63,5.35*camera.aspect):max(4.42,1.98*camera.aspect))/len/camera.aspect)*180/PI
- camera.lookAt(anchor.clone().addScaledVector(up,.71))
+ camera.position.copy(anchor).addScaledVector(dir.f,-len*cos(angle)).addScaledVector(dir.r,-len*sin(angle)).addScaledVector(up,height)
+ camera.fov=2*Math.atan((portrait?max(3.63,5.35*camera.aspect):max(4.42,1.98*camera.aspect))*size/len/camera.aspect)*180/PI
+ camera.lookAt(anchor.clone().addScaledVector(up,aim))
  // Keep the canyon's camera-relative pose on every circuit. Undo its flat-road
  // camera pitch in the local frame, leaving the actual camera and sun untouched.
  const car=player.car
  car.quaternion.copy(camera.quaternion)
- car.rotateX(Math.atan2(1.37-.71,len))
- car.position.set(0,.014-.03-1.37,-len).applyQuaternion(car.quaternion).add(camera.position)
- car.rotateY(.39+.31)
+ car.rotateX(Math.atan2(height-aim,len))
+ car.position.set(0,.014-.03-height,-len).applyQuaternion(car.quaternion).add(camera.position)
+ car.rotateY(heavy?.82:.39+.31)
  camera.setViewOffset(innerWidth,innerHeight,innerWidth*(portrait?-.035:-.152),innerHeight*(portrait?-.044:.025),innerWidth,innerHeight)
 }
 function clearTrack(){
@@ -406,6 +426,9 @@ function loadTrack(id){
  if(!player){
   ;[0xfb0b0c,0xfbc400,0x1684eb,0xf0f4f8,0xff5511,0x39239c,0x06c0a9,0xf7f7f7].forEach((color,i)=>cars.push(i<2?coupe(color,i===0):cloneRival(cars[1],color)))
   player=cars[0];buildGhost();initTrails()
+  player.roadCar=player.car
+  player.car=new T.Group()
+  player.car.add(player.roadCar)
   scene.remove(...cars.map(c=>c.car),smoke,marks)
  }
  captureFinish();buildWeather();buildGuide(rt)
@@ -436,6 +459,13 @@ function queueWorld(){
   else prepare()
  },weatherMode>1?260:700)
 }
+function showPreview(id){
+ const idx=id+(trucking()?4:0)
+ if(!stills[idx]?.naturalWidth)return false
+ stills.forEach((img,i)=>img.parentElement.hidden=i!==idx)
+ preview.hidden=false
+ return true
+}
 function browse(id){
  if(state!=='ready'||id===selected)return
  choose(id,true)
@@ -457,15 +487,13 @@ function choose(id,quick=false){
  rt.laps??=id===0||id===3?2:3
  laps=challenge?(rt.duelLaps||1):rt.laps
  syncLaps();syncMode()
- if(quick&&id!==routeId&&stills[id].naturalWidth){
-  stills.forEach((img,i)=>img.parentElement.hidden=i!==id)
-  preview.hidden=false
+ if(quick&&id!==routeId&&showPreview(id)){
   selectWeather(weatherMode)
   queueWorld()
   return
  }
  preview.hidden=true
- loadTrack(id);reset()
+ loadTrack(id);reset();syncHaul()
  selectWeather(weatherMode)
  render(0);redraw=false
 }
@@ -485,7 +513,7 @@ async function init(){
  assets=(await Promise.all(['sky','road','grass','rock','dusk'].map(tex).concat([document.fonts.load('italic 800 24px Race'),document.fonts.load('600 24px Text')]))).slice(0,5)
  buildDial()
  // Decode only the orientation the browser selected. A missing still falls back to 3D.
- await Promise.all(stills.map(img=>img.decode?.().catch(()=>{})))
+ await Promise.all(stills.slice(prefs.truck?4:0,prefs.truck?8:4).map(img=>img.decode?.().catch(()=>{})))
  routes.forEach((rt,i)=>{
   const button=$('pick'+i),map=button.querySelector('canvas').getContext('2d')
   map.scale(1.25,1.25);map.lineWidth=7;map.strokeStyle='white';map.lineJoin='round';map.beginPath()

@@ -39,8 +39,9 @@ function syncContact(){
  $('contactText').textContent=collisionsOn?'':'无碰撞'
 }
 function gapToPlayer(c){return wrap(c.s-player.s+lengthM/2,lengthM)-lengthM/2}
-function interacting(c){return !net.run&&collisionsOn&&!passing.has(c)}
+function interacting(c){return trucking()||(!net.run&&collisionsOn&&!passing.has(c))}
 function toggleContact(){
+ if(trucking())return
  collisionsOn=!collisionsOn
  passing.clear()
  // On resume, wait for overlapping cars to separate before rearming their collisions.

@@ -43,8 +43,8 @@ function syncMode(){
  $('lapLabel').textContent=challenge?'挑战圈数':'比赛圈数'
  $('levelLabel').textContent=challenge?'电脑对手':'对手强度'
  $('levelName').textContent=solo?'关闭':['标准','进阶','大师'][raceLevel()]
- $('launchText').textContent=challenge?'开始挑战':'开始比赛'
- $('collisionMode').hidden=$('collisionPause').hidden=solo
+ $('launchText').textContent=challenge?'开始挑战':trucking()?'重卡出击':'开始比赛'
+ $('collisionMode').hidden=$('collisionPause').hidden=solo||trucking()
  $('contactText').hidden=solo
  $('shadowMode').hidden=challenge
  $('targetInfo').hidden=!challenge
@@ -165,6 +165,7 @@ function pushSample(row){
  lapData.push([ms,cm,Math.round(row[2]*100),Math.round(row[3]*1000),Math.round(row[4]*1000),Math.round(row[5])])
 }
 function finishTrace(t){
+ if(haul.exhibition)return false
  const rt=routes[routeId]
  let improved=false
  if(!best||t<best){
