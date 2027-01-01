@@ -5,6 +5,7 @@ import {build} from 'esbuild'
 import {gameSource} from '../sources.mjs'
 import fs from 'node:fs'
 import {pathToFileURL} from 'node:url'
+const truck=process.argv.includes('--truck')
 const js=await build({stdin:{contents:gameSource()+`
 const referencePose=new Map()
 window.still=id=>{
@@ -22,7 +23,7 @@ window.still=id=>{
  camera.fov=2*Math.atan((tall?5.68/6.65:7.05/6.85)/camera.aspect)*180/PI
  camera.updateProjectionMatrix()
  renderer.render(scene,camera)
- return renderer.domElement.toDataURL('image/webp',.79)
+ return renderer.domElement.toDataURL('image/webp',trucking()?.74:.79)
 }`,resolveDir:process.cwd(),loader:'js'},bundle:true,write:false,minify:true,target:'es2020'})
 fs.mkdirSync('build',{recursive:true})
 const path='build/showroom.html'
@@ -31,16 +32,16 @@ const browser=await chromium.launch({channel:'chrome',args:['--enable-webgl','--
 try{
  const p=await browser.newPage()
  p.on('pageerror',e=>console.log(e.message))
- await p.addInitScript(()=>localStorage.setItem('apexgt-preferences-v1',JSON.stringify({quality:'high'})))
+ await p.addInitScript(enabled=>localStorage.setItem('apexgt-preferences-v1',JSON.stringify({quality:'high',truck:enabled})),truck)
  await p.goto(pathToFileURL(path).href)
  await p.waitForSelector('#loading',{state:'hidden',timeout:60000})
  for(const id of [3,0,1,2]){
-  for(const [kind,width,height] of [['wide',2640,1568],['tall',1056,1728]]){
+  for(const [kind,width,height] of [['wide',truck?1980:2640,truck?1176:1568],['tall',1056,1728]]){
    await p.setViewportSize({width,height})
    await p.waitForFunction(w=>document.getElementById('view').width===w,width)
    const url=await p.evaluate(i=>window.still(i),id)
    if(!url.startsWith('data:image/webp;'))throw Error('WebP encoder missing')
-   const out='assets/grid-'+id+'-'+kind+'.webp'
+   const out=(truck?'assets/haul-':'assets/grid-')+id+'-'+kind+'.webp'
    fs.writeFileSync(out,Buffer.from(url.split(',')[1],'base64'))
    console.log(out,fs.statSync(out).size)
   }

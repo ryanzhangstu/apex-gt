@@ -259,15 +259,15 @@ h1{font-size:2em;letter-spacing:.06em;margin:.55em 0 .3em}
 #volume{width:100%;max-width:12.1em;accent-color:var(--lime);margin-left:auto;height:1.7em;cursor:pointer;font-size:inherit}
 #loudness{width:2.4em;text-align:right;font:600 1.19em Text}
 #donePrefs{width:100%;margin-top:1.6em;font-size:1em}
-#onlineToggle{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;gap:.6em;grid-column:1/-1;margin-top:1.2em;border-top:1px solid #b7d7f02a;padding:1.2em 0 0;letter-spacing:.05em}
-#onlineToggle small{display:block;color:#b6c6d3;font-size:.86em;font-weight:500;margin-top:.36em;letter-spacing:0}
-#onlineToggle span[aria-hidden]{display:flex;align-items:center;gap:.72em;color:#b6c6d3;font-size:.94em;white-space:nowrap}
-#onlineToggle i{display:block;border-radius:2em;background:#45596a;padding:.25em;width:3.23em;transition:background .16s}
-#onlineToggle i::before{content:"";display:block;width:1.24em;height:1.24em;border-radius:50%;background:#edf4fb;transition:transform .16s}
-#onlineToggle[aria-checked=true] span[aria-hidden]{color:var(--lime)}
-#onlineToggle[aria-checked=true] i{background:var(--lime)}
-#onlineToggle[aria-checked=true] i::before{background:#132332;transform:translateX(1.49em)}
-#onlineToggle:hover b{color:var(--lime)}
+.prefSwitch{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;gap:.6em;grid-column:1/-1;margin-top:1.2em;border-top:1px solid #b7d7f02a;padding:1.2em 0 0;letter-spacing:.05em}
+.prefSwitch small{display:block;color:#b6c6d3;font-size:.86em;font-weight:500;margin-top:.36em;letter-spacing:0}
+.prefSwitch span[aria-hidden]{display:flex;align-items:center;gap:.72em;color:#b6c6d3;font-size:.94em;white-space:nowrap}
+.prefSwitch i{display:block;border-radius:2em;background:#45596a;padding:.25em;width:3.23em;transition:background .16s}
+.prefSwitch i::before{content:"";display:block;width:1.24em;height:1.24em;border-radius:50%;background:#edf4fb;transition:transform .16s}
+.prefSwitch[aria-checked=true] span[aria-hidden]{color:var(--lime)}
+.prefSwitch[aria-checked=true] i{background:var(--lime)}
+.prefSwitch[aria-checked=true] i::before{background:#132332;transform:translateX(1.49em)}
+.prefSwitch:hover b{color:var(--lime)}
 #prefsHelp{font-size:.82em;color:#a9becf;line-height:1.68;margin-top:1.3em;border-top:1px solid #b7d7f02a;padding-top:1em}
 #prefsHelp b{color:#fff}
 #menu{touch-action:pan-y}
@@ -291,7 +291,7 @@ body{touch-action:manipulation}
  #prefList{display:grid;grid-template-columns:1fr 1fr;column-gap:2em;align-items:start}
  #preferences p{margin-bottom:1.1em}
  #donePrefs{width:13em;height:2.8em;margin:0 0 0 auto}
- #onlineToggle{margin:0 0 .6em;padding-top:.65em}
+ .prefSwitch{margin:0 0 .6em;padding-top:.65em}
  #prefsHelp{display:none}
  #volume{width:48%}
  #preferences [data-pref] button{min-width:3.3em;padding:.62em .67em}
@@ -395,6 +395,27 @@ body{touch-action:manipulation}
  #notice{top:33%}
 }
 /*ONLINE_CSS*/
+#select.heavy{--lime:#ffbe3d}
+#truckToggle{--lime:#ffb536}
+#truckToggle b:after{content:'  /  08';color:#ffba40;font:italic 800 1.12em Race;white-space:pre}
+#truckToggle small{max-width:19em;line-height:1.5}
+#haulBadge{display:flex;align-items:center;gap:.98em;color:#ffcb57;font-size:1.2em;margin-top:1.12em;letter-spacing:.12em}
+#haulBadge strong{background:#ffbd30;padding:.26em .72em;transform:skew(-8deg);color:#131b24;text-shadow:none;white-space:nowrap}
+#haulBadge span{letter-spacing:.11em;font-size:1.23em}
+#haulMeter{display:grid;gap:.19em;min-width:5em;color:#ffcf69;letter-spacing:.06em}
+#haulMeter i{display:block;background:#ffffff3d;height:.22em}
+#haulBar{display:block;background:linear-gradient(90deg,#ff6520,#ffd755);height:100%;transform:scaleX(0);transform-origin:left}
+#select.heavy #best{display:none}
+@media(max-aspect-ratio:68/100){#haulBadge{margin-top:.55em;font-size:1em}}
+@media(max-height:540px) and (min-aspect-ratio:106/100){.prefSwitch{grid-column:auto}#truckToggle small{max-width:16em;font-size:.76em}}
+@media(min-height:541px){
+ #preferences:not(.editingKeys){font-size:clamp(12px,min(1.14vw,1.72vh),18px)}
+ #preferences p{margin-bottom:1.12em}
+ .prefSwitch{padding-top:.84em;margin-top:.84em}
+ #prefsHelp{padding-top:.65em;margin-top:.85em}
+ #donePrefs{margin-top:1.05em}
+}
+#donePrefs{position:sticky;bottom:0;z-index:3}
 /*KEYS_CSS*/
 </style></head>
 <body>
@@ -405,10 +426,14 @@ body{touch-action:manipulation}
  <picture hidden><source media="(max-aspect-ratio:106/100)" srcset="#ASSET(grid-1-tall.webp)"><img alt="" decoding="async" src="#ASSET(grid-1-wide.webp)"></picture>
  <picture hidden><source media="(max-aspect-ratio:106/100)" srcset="#ASSET(grid-2-tall.webp)"><img alt="" decoding="async" src="#ASSET(grid-2-wide.webp)"></picture>
  <picture hidden><source media="(max-aspect-ratio:106/100)" srcset="#ASSET(grid-3-tall.webp)"><img alt="" decoding="async" src="#ASSET(grid-3-wide.webp)"></picture>
+ <picture hidden><source media="(max-aspect-ratio:106/100)" srcset="#ASSET(haul-0-tall.webp)"><img alt="" decoding="async" src="#ASSET(haul-0-wide.webp)"></picture>
+ <picture hidden><source media="(max-aspect-ratio:106/100)" srcset="#ASSET(haul-1-tall.webp)"><img alt="" decoding="async" src="#ASSET(haul-1-wide.webp)"></picture>
+ <picture hidden><source media="(max-aspect-ratio:106/100)" srcset="#ASSET(haul-2-tall.webp)"><img alt="" decoding="async" src="#ASSET(haul-2-wide.webp)"></picture>
+ <picture hidden><source media="(max-aspect-ratio:106/100)" srcset="#ASSET(haul-3-tall.webp)"><img alt="" decoding="async" src="#ASSET(haul-3-wide.webp)"></picture>
 </div><div id="shade"></div><div id="flash"></div>
 <div id="hud">
  <div id="rank"><div id="duelBox" class="stat" hidden><span>幽灵挑战</span></div><div class="stat" id="placeBox"><span class="label">排名</span><div class="race"><span id="position">8</span><small><i>/</i><span id="gridCount">8</span></small></div></div><div class="stat"><span class="label">圈数</span><div class="race"><span id="lap">1</span><small><i>/</i><span id="raceLaps">3</span></small></div></div></div>
- <div id="conditions"><svg viewBox="0 0 24 24" id="conditionIcon"></svg><span id="conditionText"></span><span id="contactText"></span></div>
+ <div id="conditions"><svg viewBox="0 0 24 24" id="conditionIcon"></svg><span id="conditionText"></span><span id="contactText"></span><div id="haulMeter" hidden><b id="haulLabel">大运重卡</b><i><span id="haulBar"></span></i></div></div>
  <div id="timing"><div class="time"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.7"/><path d="M10 2h4m-2 0v3m7 2 1.5-1.5M12 14l3-4"/></svg><span id="timer" class="race">00:00.000</span><div id="sectors" aria-hidden="true"><i></i><i></i><i></i></div></div><div id="record"></div><div hidden id="split"></div></div>
  <div class="tools">
  <button id="settings" title="驾驶设置 (O)" aria-label="驾驶设置" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button>
@@ -450,6 +475,7 @@ body{touch-action:manipulation}
   <button class="toggle" id="collisionMode" aria-pressed="true" title="切换与对手的碰撞 (B)"><svg viewBox="0 0 24 24"><path d="M3 8l3-4h12l3 4v10H3Z M3 9h18M6 13h2m8 0h2M5 18v2m14-2v2"/></svg>对手碰撞<i></i><span id="collisionState">开启</span></button>
   <button class="toggle" id="shadowMode" aria-pressed="true" title="切换影子车手 (H)"><svg viewBox="0 0 24 24"><path d="M3 21v-9a9 9 0 0 1 18 0v9l-4.5-3-4.5 3-4.5-3Z"/><path d="M9 10v2m6-2v2" stroke-width="2.8"/></svg>影子车手<i></i><span id="shadowState">开启</span><span id="ghostInfo"></span></button>
   </div>
+  <div id="haulBadge" hidden><strong>大运重卡</strong><span class="race">08　/　JET POWER</span></div>
   <div id="best"></div>
  </div>
  <div class="bottomRow">
@@ -499,7 +525,11 @@ body{touch-action:manipulation}
   <div><div class="prefRow"><span>过弯辅助</span><div role="group" aria-label="过弯辅助" data-pref="guide"><button value="off">关闭</button><button value="corner">提示</button><button value="line">引导线</button></div></div><p id="guideHint"></p></div>
   <div><div class="prefRow"><span>镜头动态</span><div role="group" aria-label="镜头动态" data-pref="camera"><button value="dynamic">跟随</button><button value="steady">稳定</button></div></div><p id="cameraHint"></p></div>
   <div class="prefRow"><label for="volume">音效音量</label><input type="range" id="volume" min="0" max="100" step="1"><output id="loudness" for="volume"></output></div>
-  <button id="onlineToggle" role="switch" aria-checked="false" aria-labelledby="onlineLabel" aria-describedby="onlineDescription">
+  <button id="truckToggle" class="prefSwitch" role="switch" aria-checked="false" aria-labelledby="truckLabel" aria-describedby="truckHint">
+   <span><b id="truckLabel">大运模式</b><small id="truckHint">单人娱乐 · 长按油门喷射，撞飞对手。成绩不计入纪录。</small></span>
+   <span aria-hidden="true"><span id="truckState">关闭</span><i></i></span>
+  </button>
+  <button class="prefSwitch" id="onlineToggle" role="switch" aria-checked="false" aria-labelledby="onlineLabel" aria-describedby="onlineDescription">
    <span><b id="onlineLabel">联机功能</b><small id="onlineDescription">显示多人竞速和巅峰圈速榜</small></span>
    <span aria-hidden="true"><span id="onlineState">关闭</span><i></i></span>
   </button>

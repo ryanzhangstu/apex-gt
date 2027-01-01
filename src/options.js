@@ -2,7 +2,7 @@
 // Preferences are intentionally independent of race records and ghosts.
 const optionKey='apexgt-preferences-v1'
 const choices={quality:['auto','fast','high'],guide:['off','corner','line'],camera:['dynamic','steady']}
-const prefs={quality:'auto',guide:'corner',camera:matchMedia('(prefers-reduced-motion: reduce)').matches?'steady':'dynamic',volume:85,mute:false,online:false}
+const prefs={quality:'auto',guide:'corner',camera:matchMedia('(prefers-reduced-motion: reduce)').matches?'steady':'dynamic',volume:85,mute:false,online:false,truck:false}
 try{
  const saved=JSON.parse(localStorage.getItem(optionKey))
  if(saved){
@@ -10,6 +10,7 @@ try{
   if(Number.isFinite(saved.volume))prefs.volume=clamp(Math.round(saved.volume),0,100)
   prefs.mute=saved.mute===true
   prefs.online=saved.online===true
+  prefs.truck=saved.truck===true
  }
 }catch{}
 function savePrefs(){
@@ -89,6 +90,7 @@ function syncOnlineMode(){
 }
 function initPrefs(){
  syncPrefs();syncOnlineMode()
+ $('truckToggle').onclick=changeHaul
  $('onlineToggle').onclick=()=>{
   prefs.online=!prefs.online
   if(!prefs.online)net.disable()
