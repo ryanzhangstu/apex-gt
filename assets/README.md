@@ -12,4 +12,4 @@
 
 Poly Haven provides these environments and surface textures under CC0. The four `*-card.jpg` images appear in the circuit selector. The game embeds the Barlow Condensed license alongside the Three.js license in the generated HTML.
 
-The `grid-*-wide.webp` and `grid-*-tall.webp` previews are rendered from the game's own circuits. To refresh them after a scene change, run `npm run build`, then `node tests/showroom.mjs` with Chrome installed, then `npm run build` again. The camera captures extra space around the car for different screen sizes.
+The `grid-*-wide.webp` and `grid-*-tall.webp` previews are rendered from the game's own circuits. To refresh them after a scene change, run `npm run build`, then `node tests/showroom.mjs` with Chrome installed, followed by `node tests/showroom.mjs --truck` for the `haul-*` truck previews, then `npm run build` again. The camera captures extra space around the car for different screen sizes.

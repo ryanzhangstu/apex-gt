@@ -14,7 +14,7 @@ repo = [
     'publish/GitHub.md', '玩法指南.md', '.nojekyll',
 ]
 repo.extend('docs/images/' + image + '.png' for image in (
-    'preview', 'bindings', 'room', 'multiplayer', 'leaderboard', 'settings', 'guide', 'challenge', 'sectors'
+    'dayun', 'dayun-flight', 'preview', 'bindings', 'room', 'multiplayer', 'leaderboard', 'settings', 'guide', 'challenge', 'sectors'
 ))
 for pattern in ['src/*.js', 'src/*.mjs', 'src/*.html', 'src/*.css',
                 'tests/*.mjs', 'tests/probe.js', 'server/*.mjs',

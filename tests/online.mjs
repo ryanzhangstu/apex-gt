@@ -27,7 +27,9 @@ try{
   })
   await p.goto('http://127.0.0.1:18787/')
   await p.waitForSelector('#loading',{state:'hidden',timeout:40000})
-  await p.click('#settings');await p.click('#onlineToggle');await p.click('#donePrefs')
+  await p.click('#settings')
+  if(name==='极光')await p.click('#truckToggle')
+  await p.click('#onlineToggle');await p.click('#donePrefs')
   await p.click('#onlineMode')
   await p.waitForSelector('#netLight.live')
   await p.fill('#alias',name)
@@ -61,6 +63,7 @@ try{
  await a.click('#raceBtn')
  await Promise.all([a,b].map(async p=>{
   await p.waitForSelector('#hall',{state:'hidden'})
+  assert.ok(await p.isHidden('#haulMeter'))
   await p.keyboard.down('w')
   await p.waitForFunction(()=>document.querySelector('#timer').textContent>'00:00.500')
  }))

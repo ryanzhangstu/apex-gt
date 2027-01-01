@@ -36,6 +36,16 @@ On a phone, use one thumb to steer and the other for the pedals. If the frame ra
 | Multiplayer · 多人竞速 | 2–8 drivers, 1–5 laps, synchronized starts and live standings. Cars pass through one another. | Room server |
 | Time Trial · 巅峰圈速榜 | One flying lap. Race any of the top 20 ghosts on each circuit. | Room server |
 
+### Dayun jet truck · 大运模式
+
+Press **O**, open **驾驶偏好** and switch on **大运模式**. It starts off and the browser remembers your choice. Pick a circuit and hit **重卡出击**. Hold **W** after the lights go green. The rear doors fold back, the turbine spins up and the jet fires after about 1.3 seconds. Lift off to retract it.
+
+The six-wheeler can toss all seven AI rivals into the air without losing speed, even with the jet off. Check the hit count at the finish. These solo runs leave your best time and ghost intact. Multiplayer and leaderboard attempts always use the regular car.
+
+| [Truck selection](docs/images/dayun.png) | [Jet boost on the canyon straight](docs/images/dayun-flight.png) |
+| :---: | :---: |
+| ![Dayun truck at Redrock Canyon](docs/images/dayun.png) | ![An airborne rival clears the truck](docs/images/dayun-flight.png) |
+
 ### Find time against your ghost
 
 At the green light you start at the same speed and position as the ghost. You can compare the very first lap. After the finish, look for the largest gap in S1, S2 or S3 and practice that sector.

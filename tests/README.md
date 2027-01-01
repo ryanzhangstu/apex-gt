@@ -5,6 +5,7 @@ Run commands from the project root after `npm ci`. The browser checks use an ins
 | Command | Coverage |
 | --- | --- |
 | `npm test` | Builds the game, then runs room tests, instrumented races and browser controls |
+| `node tests/truck.mjs` | Checks opt-in persistence, all four covers, throttle timing, seven simultaneous impacts, landing, release and record protection |
 | `node tests/hub.mjs` | Tests eight seats, host migration, input timing, finish order and leaderboard storage without Chrome |
 | `node tests/selection.mjs` | Checks rapid track changes, preview framing, lap settings, weather, and starting before the scene is ready. Reported handler times exclude painting and 3D loading. |
 | `node tests/optin.mjs` | Checks default solo mode, invitation handling, no connection before opt-in and saved switch state |
